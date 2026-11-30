@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   label: { flex: 1, padding: 14, justifyContent: 'space-between' },
   labelLarge: { padding: 20 },
-  labelOnPhoto: { backgroundColor: 'rgba(20,35,29,0.32)' },
+  labelOnPhoto: { backgroundColor: 'rgba(18,18,59,0.32)' },
   count: { marginTop: 2, opacity: 0.85 },
 });

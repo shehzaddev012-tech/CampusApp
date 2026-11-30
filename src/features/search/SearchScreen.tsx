@@ -10,7 +10,7 @@ import { useEvents } from '../../store/eventStore';
 import { sortFeed, useFeed } from '../../store/feedStore';
 import { useSearchStore } from '../../store/searchStore';
 import { useSocieties } from '../../store/societyStore';
-import { GUTTER, categoryColor, useTheme } from '../../theme';
+import { GUTTER, PALETTE, categoryColor, useTheme } from '../../theme';
 import { dayNumber, monthShort } from '../../utils/eventTime';
 import { timeAgo } from '../../utils/time';
 import { kindMeta } from '../feed/kind';
@@ -182,7 +182,7 @@ export function SearchScreen({ navigation }: Props) {
                     }}
                     style={styles.result}>
                     <View style={[styles.resultIcon, { backgroundColor: categoryColor(colors, e.category) }]}>
-                      <CalendarDays size={18} color="#14231D" strokeWidth={2.2} />
+                      <CalendarDays size={18} color={PALETTE.ink} strokeWidth={2.2} />
                     </View>
                     <View style={styles.resultText}>
                       <Text variant="cardTitle" numberOfLines={1}>
@@ -244,7 +244,7 @@ function Section({ title, count, children }: { title: string; count: number; chi
 const styles = StyleSheet.create({
   root: { flex: 1 },
   searchWrap: { paddingHorizontal: GUTTER, paddingTop: 14 },
-  field: { flexDirection: 'row', alignItems: 'center', minHeight: 52, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14 },
+  field: { flexDirection: 'row', alignItems: 'center', minHeight: 52, borderWidth: 1, borderRadius: 8, paddingHorizontal: 14 },
   input: { flex: 1, paddingVertical: 0, marginLeft: 10 },
   clear: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   scopes: { marginHorizontal: -GUTTER, marginTop: 12 },
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   section: { marginBottom: 22 },
   sectionTitle: { marginBottom: 6 },
   result: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11 },
-  resultIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  resultIcon: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   resultText: { flex: 1, marginLeft: 14 },
   sub: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
   subText: { marginLeft: 5 },

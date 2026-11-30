@@ -39,7 +39,7 @@ export function BrandLoader({ size = 72, onDark, style }: Props) {
   const stroke = Math.max(2, size * 0.05);
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
-  const ring = onDark ? PALETTE.green : colors.text;
+  const ring = onDark ? PALETTE.orange : colors.text;
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.04] });
 

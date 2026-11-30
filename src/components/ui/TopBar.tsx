@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, X } from 'lucide-react-native';
 
-import { GUTTER, useTheme } from '../../theme';
+import { GUTTER, PALETTE, useTheme } from '../../theme';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 
@@ -15,25 +15,28 @@ interface Props {
   /** Use a close (X) button instead of a back arrow, for modal-style screens. */
   close?: boolean;
   right?: React.ReactNode;
+  /** Navy bar for screens that sit on a navy page (the student card). */
+  dark?: boolean;
 }
 
 /** Top bar for screens pushed above the tabs. */
-export function TopBar({ title, subtitle, onBack, close, right }: Props) {
+export function TopBar({ title, subtitle, onBack, close, right, dark }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View
       style={[
         styles.bar,
-        { paddingTop: insets.top + 8, backgroundColor: colors.background, borderBottomColor: colors.border },
+        { paddingTop: insets.top + 8, backgroundColor: dark ? PALETTE.ink : colors.background, borderBottomColor: dark ? 'transparent' : colors.border },
       ]}>
       <IconButton
         icon={close ? X : ArrowLeft}
         onPress={onBack}
+        onDark={dark}
         accessibilityLabel={close ? 'Close' : 'Go back'}
       />
       <View style={styles.title}>
-        <Text variant="title3" numberOfLines={1}>
+        <Text variant="title3" color={dark ? colors.onInverse : undefined} numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (

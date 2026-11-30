@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FlaskConical, Mail } from 'lucide-react-native';
 
-import { Avatar, Badge, Button, GoogleButton, Input, Logo, PatternArt, Text } from '../../components/ui';
+import { Avatar, Badge, Button, GoogleButton, Input, PatternArt, Text } from '../../components/ui';
 import { GOOGLE_SIGN_IN_ENABLED } from '../../config/env';
 import type { AuthStackParamList } from '../../navigation/types';
 import { backend } from '../../services';
@@ -17,6 +17,9 @@ import { FormError } from './AuthPage';
 import { EMAIL_RE, PasswordField, useKeepFocusedVisible } from './authForm';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'SignIn'>;
+
+/** The official IAC lockup from iac.edu.pk: seal, wordmark and "Federally chartered | HEC recognized" in white. */
+const IAC_LOGO = require('../../assets/iac-logo-white.png');
 
 export function SignInScreen({ navigation }: Props) {
   const { colors } = useTheme();
@@ -74,11 +77,11 @@ export function SignInScreen({ navigation }: Props) {
   return (
     <KeyboardAvoidingView style={[styles.root, { backgroundColor: PALETTE.ink }]} behavior="padding">
       <StatusBar barStyle="light-content" />
-      <PatternArt kind="rings" bg={PALETTE.ink} fg={PALETTE.green} inset={insets.top} style={[styles.hero, { paddingTop: insets.top + 20 }]}>
-        <Logo size={40} withWordmark onDark />
+      <PatternArt kind="rings" bg={PALETTE.ink} fg={PALETTE.orange} inset={insets.top} style={[styles.hero, { paddingTop: insets.top + 20 }]}>
+        <Image source={IAC_LOGO} style={styles.lockup} resizeMode="contain" accessibilityLabel="Institute for Art and Culture" />
         <Text variant="display" color={PALETTE.paper} style={styles.headline}>
           Welcome{'\n'}
-          <Text variant="display" color={PALETTE.green}>
+          <Text variant="display" color={PALETTE.orange}>
             back.
           </Text>
         </Text>
@@ -172,6 +175,7 @@ export function SignInScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  lockup: { width: 150, height: 66 },
   root: { flex: 1 },
   hero: { paddingHorizontal: 24, paddingBottom: 48 },
   headline: { marginTop: 18 },

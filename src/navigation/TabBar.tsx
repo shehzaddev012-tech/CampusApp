@@ -6,9 +6,7 @@ import { CalendarDays, House, Images, UserRound, UsersRound } from 'lucide-react
 
 import { Text } from '../components/ui';
 import type { IconType } from '../components/ui';
-import { PALETTE, useTheme } from '../theme';
-
-const PILL_HEIGHT = 32;
+import { fonts, sizes, useTheme } from '../theme';
 
 const ICONS: Record<string, IconType> = {
   Home: House,
@@ -20,7 +18,7 @@ const ICONS: Record<string, IconType> = {
 
 /**
  * Flat bottom navigation, part of the page rather than floating above it.
- * Active tab: Campus Green pill behind a Deep Ink icon, plus a bold label.
+ * Active tab: an IAC Orange bar on top of the tab, a navy icon and a bold label.
  */
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useTheme();
@@ -56,16 +54,13 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
             accessibilityState={{ selected: focused }}
             accessibilityLabel={label}
             style={styles.item}>
-            <View style={styles.pill}>
-              {/* Mounted only while focused: a view created with its colour and radius together
-                  renders rounded; changing the colour of an existing view loses the radius on Android. */}
-              {focused ? <View style={[styles.pillBg, { backgroundColor: colors.primary }]} /> : null}
-              <Icon
-                size={22}
-                color={focused ? PALETTE.ink : colors.textTertiary}
-                strokeWidth={focused ? 2.4 : 1.9}
-              />
-            </View>
+            {/* Mounted only while focused, so the bar never animates from a stale colour. */}
+            {focused ? <View style={[styles.indicator, { backgroundColor: colors.primary }]} /> : null}
+            <Icon
+              size={sizes.tabIcon}
+              color={focused ? colors.text : colors.textTertiary}
+              strokeWidth={focused ? 2.3 : 1.8}
+            />
             <Text
               variant="caption"
               color={focused ? 'text' : 'textTertiary'}
@@ -82,19 +77,10 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    paddingTop: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  item: { flex: 1, alignItems: 'center', gap: 3 },
-  pill: { width: 58, height: PILL_HEIGHT, alignItems: 'center', justifyContent: 'center' },
-  pillBg: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: PILL_HEIGHT / 2,
-  },
-  activeLabel: { fontFamily: 'PlusJakartaSans_700Bold' },
+  item: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 12, paddingBottom: 2 },
+  indicator: { position: 'absolute', top: -StyleSheet.hairlineWidth, width: 28, height: 3 },
+  activeLabel: { fontFamily: fonts.bold },
 });

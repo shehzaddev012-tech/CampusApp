@@ -7,7 +7,7 @@ import { PALETTE } from '../theme';
 /** Shown while the app starts: the mark turning inside its ring, then the name. Matches the native launch screen. */
 export function SplashScreen() {
   return (
-    <PatternArt kind="rings" bg={PALETTE.ink} fg={PALETTE.green} style={styles.root}>
+    <PatternArt kind="rings" bg={PALETTE.ink} fg={PALETTE.orange} style={styles.root}>
       <StatusBar barStyle="light-content" />
       <View style={styles.center}>
         <BrandLoader size={104} onDark />

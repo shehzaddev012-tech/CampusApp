@@ -47,5 +47,9 @@ export function luminance(hex: string): number {
 
 /** Text colour that stays readable on top of `hex`. */
 export function readableOn(hex: string): string {
-  return luminance(hex) > 0.5 ? '#0E1330' : '#FFFFFF';
+  // Whichever of IAC Navy or white has the higher WCAG contrast on this colour.
+  const l = luminance(hex);
+  const navy = (l + 0.05) / (luminance('#12123B') + 0.05);
+  const white = 1.05 / (l + 0.05);
+  return navy >= white ? '#12123B' : '#FFFFFF';
 }

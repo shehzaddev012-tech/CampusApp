@@ -103,7 +103,7 @@ export function MyTicketsScreen({ navigation }: Props) {
                 scaleTo={0.99}
                 onPress={() => navigation.navigate('GuestPass', { eventId: p.eventId })}
                 style={[styles.pass, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={styles.cardBody}>
+                <View style={[styles.cardBody, styles.passBody]}>
                   <Text variant="cardTitle" numberOfLines={1}>
                     {p.guestName}
                   </Text>
@@ -129,12 +129,14 @@ const styles = StyleSheet.create({
   tabs: { paddingHorizontal: GUTTER, paddingTop: 16 },
   content: { paddingHorizontal: GUTTER, paddingTop: 16, gap: 12 },
   card: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: radius.xl, padding: 12 },
-  cardArt: { width: 64, height: 64, borderRadius: 18 },
-  cardArtIcon: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  cardArt: { width: 64, height: 64, borderRadius: 8 },
+  // A solid chip keeps the QR glyph readable on top of the poster pattern.
+  cardArtIcon: { alignSelf: 'center', marginTop: 14, width: 36, height: 36, borderRadius: 6, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   cardBody: { flex: 1, marginHorizontal: 14 },
   badges: { flexDirection: 'row', gap: 6 },
   cardTitle: { marginTop: 6, marginBottom: 2 },
   passes: { marginTop: 14, gap: 10 },
   passesTitle: { marginBottom: 2 },
+  passBody: { marginLeft: 0 },
   pass: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: radius.lg, padding: 14 },
 });

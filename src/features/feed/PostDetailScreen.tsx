@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  pill: { flexDirection: 'row', alignItems: 'center', height: 40, paddingHorizontal: 16, borderRadius: 20 },
+  pill: { flexDirection: 'row', alignItems: 'center', height: 40, paddingHorizontal: 16, borderRadius: 4 },
   pillText: { marginLeft: 7 },
   seen: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
   commentsTitle: { marginTop: 34, marginBottom: 14 },
@@ -273,6 +273,6 @@ const styles = StyleSheet.create({
     gap: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  input: { flex: 1, maxHeight: 110, minHeight: 44, borderRadius: 22, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11 },
+  input: { flex: 1, maxHeight: 110, minHeight: 44, borderRadius: 12, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11 },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });

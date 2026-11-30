@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   more: { marginVertical: 20 },
   thumb: { width: '100%', height: '100%' },
   best: { position: 'absolute', top: 6, left: 6, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  likes: { position: 'absolute', right: 6, bottom: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(20,35,29,0.6)', borderRadius: 10, paddingHorizontal: 6, paddingVertical: 2 },
+  likes: { position: 'absolute', right: 6, bottom: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(18,18,59,0.6)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
   likeCount: { marginLeft: 3 },
   cta: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
 });

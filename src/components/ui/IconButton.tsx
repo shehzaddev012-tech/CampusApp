@@ -12,15 +12,18 @@ interface Props {
   /** Show a small unread dot. */
   dot?: boolean;
   variant?: 'outline' | 'plain';
+  /** On a navy bar: a translucent fill and a light icon. */
+  onDark?: boolean;
   accessibilityLabel: string;
 }
 
 export function IconButton({
   icon: Icon,
   onPress,
-  size = 42,
+  size = 44,
   dot,
   variant = 'outline',
+  onDark,
   accessibilityLabel,
 }: Props) {
   const { colors } = useTheme();
@@ -35,15 +38,15 @@ export function IconButton({
         {
           width: size,
           height: size,
-          borderRadius: size / 2,
-          backgroundColor: variant === 'outline' ? colors.surface : 'transparent',
-          borderWidth: variant === 'outline' ? 1 : 0,
+          borderRadius: 8,
+          backgroundColor: onDark ? 'rgba(255,255,255,0.12)' : variant === 'outline' ? colors.surface : 'transparent',
+          borderWidth: variant === 'outline' && !onDark ? 1 : 0,
           borderColor: colors.border,
         },
       ]}>
-      <Icon size={size * 0.46} color={colors.text} strokeWidth={2.1} />
+      <Icon size={size * 0.46} color={onDark ? colors.onInverse : colors.text} strokeWidth={2.1} />
       {dot ? (
-        <View style={[styles.dot, { backgroundColor: colors.coral, borderColor: colors.surface }]} />
+        <View style={[styles.dot, { backgroundColor: colors.primary, borderColor: colors.surface }]} />
       ) : null}
     </PressableScale>
   );

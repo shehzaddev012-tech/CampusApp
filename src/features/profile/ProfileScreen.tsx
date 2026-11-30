@@ -12,7 +12,6 @@ import {
   Pencil,
   ShieldCheck,
   Trash2,
-  Users,
 } from 'lucide-react-native';
 
 import {
@@ -202,7 +201,7 @@ export function ProfileScreen() {
                 value={pushOn}
                 onValueChange={togglePush}
                 trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor={pushOn ? '#14231D' : '#FFFFFF'}
+                thumbColor={pushOn ? '#12123B' : '#FFFFFF'}
               />
             }
           />
@@ -267,12 +266,12 @@ const styles = StyleSheet.create({
   rail: { marginHorizontal: -20 },
   railContent: { paddingHorizontal: 20, gap: 12 },
   railEmpty: { paddingVertical: 6 },
-  society: { width: 148, borderWidth: 1, borderRadius: 20, padding: 14 },
+  society: { width: 148, borderWidth: 1, borderRadius: 8, padding: 14 },
   societyName: { marginTop: 12, marginBottom: 4, minHeight: 44 },
 
   appearance: { gap: 12, paddingBottom: 6 },
   appearanceHead: { flexDirection: 'row', alignItems: 'center' },
-  appearanceIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  appearanceIcon: { width: 36, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   appearanceTitle: { marginLeft: 12 },
 
   actions: { gap: 12, marginTop: 34 },

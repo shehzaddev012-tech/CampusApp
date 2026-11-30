@@ -10,6 +10,7 @@ import { backend } from '../../services';
 import { ApiError } from '../../services/api/http';
 import { GUTTER, useTheme } from '../../theme';
 import type { Person } from '../../types/domain';
+import { firstName } from '../../utils/comingSoon';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'NewGroup'>;
 
@@ -82,7 +83,7 @@ export function NewGroupScreen({ navigation }: Props) {
                     <PressableScale key={c.uid} onPress={() => toggle(c)} scaleTo={0.95} accessibilityRole="button" accessibilityLabel={`Remove ${c.name}`} style={[styles.chip, { backgroundColor: colors.surfaceAlt, borderRadius: radius.pill }]}>
                       <Avatar name={c.name} uri={c.photoUrl} size={24} />
                       <Text variant="smallStrong" numberOfLines={1} style={styles.chipText}>
-                        {c.name.split(' ')[0]}
+                        {firstName(c.name)}
                       </Text>
                       <X size={14} color={colors.textSecondary} />
                     </PressableScale>

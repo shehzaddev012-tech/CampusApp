@@ -145,7 +145,7 @@ export function StoryViewerScreen({ navigation, route }: Props) {
       {story.image ? (
         <Image source={{ uri: story.image.url }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel={story.caption || `Story by ${person.name}`} />
       ) : (
-        <View style={[StyleSheet.absoluteFill, styles.textStory, { backgroundColor: story.bg || '#14231D' }]}>
+        <View style={[StyleSheet.absoluteFill, styles.textStory, { backgroundColor: story.bg || '#12123B' }]}>
           <Text variant="title2" align="center" style={styles.textStoryText}>
             {story.caption}
           </Text>

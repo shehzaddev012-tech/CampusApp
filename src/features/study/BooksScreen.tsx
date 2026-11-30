@@ -3,7 +3,7 @@ import { FlatList, Image, StyleSheet, View, useWindowDimensions } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { BookMarked, ImageOff, Plus } from 'lucide-react-native';
+import { BookMarked, Plus } from 'lucide-react-native';
 
 import { Badge, Chip, EmptyState, IconButton, Input, PressableScale, Skeleton, Text, TopBar } from '../../components/ui';
 import type { AppStackParamList } from '../../navigation/types';
@@ -74,13 +74,7 @@ export function BooksScreen({ navigation }: Props) {
         renderItem={({ item: b }) => (
           <PressableScale onPress={() => navigation.navigate('BookDetail', { bookId: b.id })} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${b.title}, ${rs(b.price)}`} style={{ width: colW }}>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg }]}>
-              {b.photos[0] ? (
-                <Image source={{ uri: b.photos[0].thumbUrl }} style={[styles.photo, { height: colW * 0.9 }]} />
-              ) : (
-                <View style={[styles.photo, styles.noPhoto, { height: colW * 0.9, backgroundColor: colors.surfaceAlt }]}>
-                  <ImageOff size={26} color={colors.textTertiary} />
-                </View>
-              )}
+              <BookCover uri={b.photos[0]?.thumbUrl} height={colW * 0.9} />
               <View style={styles.body}>
                 <Text variant="smallStrong" numberOfLines={2}>
                   {b.title}
@@ -101,6 +95,19 @@ export function BooksScreen({ navigation }: Props) {
   );
 }
 
+/** The cover photo. If there is none, or it fails to load, a quiet placeholder keeps the card from showing a blank white block. */
+function BookCover({ uri, height }: { uri?: string; height: number }) {
+  const { colors } = useTheme();
+  const [failed, setFailed] = useState(false);
+  if (uri && !failed) {
+    return <Image source={{ uri }} style={[styles.photo, { height, backgroundColor: colors.surfaceAlt }]} onError={() => setFailed(true)} />;
+  }
+  return (
+    <View style={[styles.photo, styles.noPhoto, { height, backgroundColor: colors.surfaceAlt }]}>
+      <BookMarked size={28} color={colors.textTertiary} strokeWidth={1.6} />
+    </View>
+  );
+}
 const styles = StyleSheet.create({
   root: { flex: 1 },
   search: { paddingHorizontal: GUTTER, paddingTop: 12 },

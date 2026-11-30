@@ -57,7 +57,7 @@ export function StudentCardScreen({ navigation }: Props) {
 
   return (
     <View style={[styles.root, { backgroundColor: PALETTE.ink }]}>
-      <TopBar title="Student card" onBack={() => navigation.goBack()} />
+      <TopBar dark title="Student card" onBack={() => navigation.goBack()} />
       <View style={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
         {!card ? (
           failed ? (
@@ -97,7 +97,7 @@ export function StudentCardScreen({ navigation }: Props) {
                 Changes in {seconds}s
               </Text>
             </View>
-            <Text variant="small" color="rgba(247,246,240,0.7)" align="center" style={styles.note}>
+            <Text variant="small" color={colors.onInverseMuted} align="center" style={styles.note}>
               Show this to gate staff or at the library. It is checked live, so a screenshot will not work.
             </Text>
             <Button title="Refresh now" variant="soft" size="md" onPress={load} />
@@ -112,11 +112,11 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   body: { flex: 1, paddingHorizontal: GUTTER, justifyContent: 'center' },
   loader: { alignSelf: 'center' },
-  card: { borderRadius: 28, padding: 22 },
+  card: { borderRadius: 12, padding: 22 },
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   person: { flexDirection: 'row', alignItems: 'center', marginTop: 18 },
   personText: { flex: 1, marginLeft: 14 },
   qrWrap: { alignItems: 'center', marginVertical: 22 },
-  qrBox: { padding: 14, backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E3E1D6' },
+  qrBox: { padding: 14, backgroundColor: '#FFFFFF', borderRadius: 8, borderWidth: 1, borderColor: '#E3E4EC' },
   note: { marginVertical: 18 },
 });

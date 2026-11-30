@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Search, UserCheck } from 'lucide-react-native';
 
-import { Avatar, Badge, Button, Card, Chip, EmptyState, Input, Text, TopBar } from '../../components/ui';
+import { Avatar, Badge, Button, Card, Chip, EmptyState, Input, Skeleton, Text, TopBar } from '../../components/ui';
 import type { AppStackParamList } from '../../navigation/types';
 import { backend } from '../../services';
 import { useSession } from '../../store/sessionStore';
@@ -89,7 +89,19 @@ export function MembersScreen({ navigation }: Props) {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 32 }]}
         ItemSeparatorComponent={() => <View style={styles.sep} />}
-        ListEmptyComponent={<EmptyState icon={UserCheck} title={loading ? 'Loading…' : 'Nobody here'} message={filter === 'suspended' ? 'Nobody is suspended.' : 'No members match.'} />}
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.sep}>
+              <Skeleton height={72} />
+              <View style={styles.sep} />
+              <Skeleton height={72} />
+              <View style={styles.sep} />
+              <Skeleton height={72} />
+            </View>
+          ) : (
+            <EmptyState icon={UserCheck} title="Nobody here" message={filter === 'suspended' ? 'Nobody is suspended.' : 'No members match.'} />
+          )
+        }
         renderItem={({ item }) => {
           const mine = item.uid === me;
           return (

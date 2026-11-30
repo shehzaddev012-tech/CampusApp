@@ -78,16 +78,16 @@ export function FeaturedEventCard({ event }: { event: CampusEvent }) {
         <Text variant="title1" color={colors.onInverse} style={styles.featuredTitle}>
           {event.title}
         </Text>
-        <Text variant="body" color="rgba(247,246,240,0.72)" numberOfLines={2}>
+        <Text variant="body" color={colors.onInverseMuted} numberOfLines={2}>
           {event.blurb}
         </Text>
         <View style={styles.metaRow}>
-          <Clock size={14} color="rgba(247,246,240,0.7)" />
-          <Text variant="small" color="rgba(247,246,240,0.72)" style={styles.metaText}>
+          <Clock size={14} color={colors.onInverseMuted} />
+          <Text variant="small" color={colors.onInverseMuted} style={styles.metaText}>
             {timeLabel(event.startsAt)}
           </Text>
-          <MapPin size={14} color="rgba(247,246,240,0.7)" style={styles.metaGap} />
-          <Text variant="small" color="rgba(247,246,240,0.72)" style={styles.metaText} numberOfLines={1}>
+          <MapPin size={14} color={colors.onInverseMuted} style={styles.metaGap} />
+          <Text variant="small" color={colors.onInverseMuted} style={styles.metaText} numberOfLines={1}>
             {event.venue}
           </Text>
         </View>

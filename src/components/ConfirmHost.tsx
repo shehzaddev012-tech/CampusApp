@@ -20,7 +20,7 @@ export function ConfirmHost() {
 
   return (
     <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={() => answer(false)}>
-      <Pressable style={styles.backdrop} onPress={() => answer(false)} accessibilityLabel="Close">
+      <Pressable style={[styles.backdrop, { backgroundColor: colors.overlay }]} onPress={() => answer(false)} accessibilityLabel="Close">
         {/* The card swallows taps so only the dim area outside it cancels. */}
         <Pressable accessibilityRole="alert" style={[styles.card, { backgroundColor: colors.surface, borderRadius: radius.xxl }]} onPress={() => undefined}>
           <View style={[styles.icon, { backgroundColor: danger ? colors.coral : colors.primary }]}>
@@ -49,7 +49,7 @@ export function ConfirmHost() {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(14,24,20,0.55)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   card: { width: '100%', maxWidth: 380, padding: 24, alignItems: 'center' },
   icon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   title: { marginTop: 16 },

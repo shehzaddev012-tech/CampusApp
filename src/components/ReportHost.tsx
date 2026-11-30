@@ -23,7 +23,7 @@ export function ReportHost() {
 
   return (
     <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={close}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: colors.overlay }]}>
         <View accessibilityRole="alert" style={[styles.card, { backgroundColor: colors.surface, borderRadius: radius.xxl }]}>
           <View style={[styles.icon, { backgroundColor: colors.coral }]}>
             <Flag size={24} color={PALETTE.ink} strokeWidth={2.2} />
@@ -51,7 +51,7 @@ export function ReportHost() {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(14,24,20,0.55)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   card: { width: '100%', maxWidth: 380, padding: 24, alignItems: 'center' },
   icon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   title: { marginTop: 14 },

@@ -174,7 +174,7 @@ export function ScannerScreen({ navigation, route }: Props) {
                   <Text variant="bodyStrong" color={PALETTE.paper} align="center">
                     No camera found on this device
                   </Text>
-                  <Text variant="small" color="rgba(247,246,240,0.7)" align="center" style={styles.cameraHint}>
+                  <Text variant="small" color={colors.onInverseMuted} align="center" style={styles.cameraHint}>
                     Use manual entry below.
                   </Text>
                 </View>
@@ -266,7 +266,7 @@ export function ScannerScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: GUTTER, paddingTop: 16 },
-  approvals: { flexDirection: 'row', alignItems: 'center', height: 40, paddingHorizontal: 14, borderRadius: 20 },
+  approvals: { flexDirection: 'row', alignItems: 'center', height: 40, paddingHorizontal: 14, borderRadius: 4 },
   approvalsText: { marginLeft: 6 },
   noEvents: { flexDirection: 'row', alignItems: 'center' },
   noEventsText: { flex: 1, marginLeft: 10 },
@@ -277,13 +277,13 @@ const styles = StyleSheet.create({
   counterOf: { marginLeft: 8 },
   camera: { height: 320, marginTop: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   cameraMsg: { padding: 24, alignItems: 'center' },
-  cameraBtn: { marginTop: 14 },
+  cameraBtn: { marginTop: 14, alignSelf: 'center' },
   cameraHint: { marginTop: 6 },
   frameWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  frame: { width: 220, height: 220, borderRadius: 28, borderWidth: 3 },
+  frame: { width: 220, height: 220, borderRadius: 12, borderWidth: 3 },
   tip: { marginTop: 12 },
   manualLabel: { marginTop: 26, marginBottom: 10 },
-  manualRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 16, paddingLeft: 14, paddingRight: 6, paddingVertical: 6, gap: 8 },
+  manualRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 8, paddingLeft: 14, paddingRight: 6, paddingVertical: 6, gap: 8 },
   manualInput: { flex: 1, paddingVertical: 0 },
   resultWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: GUTTER },
   result: { padding: 24, alignItems: 'center', elevation: 12, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Share, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Check, LogOut, MoreVertical, Search, Trash2, UserPlus } from 'lucide-react-native';
+import { Check, Link2, LogOut, MoreVertical, Search, Share2, Trash2, UserPlus } from 'lucide-react-native';
 
 import { Avatar, Badge, Button, Input, PressableScale, Skeleton, Text, TopBar } from '../../components/ui';
 import type { AppStackParamList } from '../../navigation/types';
@@ -116,6 +116,38 @@ export function GroupChatInfoScreen({ navigation, route }: Props) {
       show({ title: `${p.name} added`, body: 'They will see messages from now on.', tone: 'success' });
     } catch (e) {
       fail('Could not add them', e);
+    }
+  };
+
+  const makeCode = async () => {
+    if (info.inviteCode && !(await confirm({ title: 'Make a new code?', message: 'The old code will stop working straight away.', confirmLabel: 'Make new code' }))) {
+      return;
+    }
+    try {
+      const code = await backend.chat.createInvite(chatId);
+      setInfo(prev => (prev ? { ...prev, inviteCode: code } : prev));
+    } catch (e) {
+      fail('Could not make a code', e);
+    }
+  };
+
+  const stopCode = async () => {
+    if (!(await confirm({ title: 'Turn off the invite code?', message: 'Nobody will be able to join with it any more. People already in the group stay.', confirmLabel: 'Turn off' }))) {
+      return;
+    }
+    try {
+      await backend.chat.revokeInvite(chatId);
+      setInfo(prev => (prev ? { ...prev, inviteCode: null } : prev));
+    } catch (e) {
+      fail('Could not turn it off', e);
+    }
+  };
+
+  const shareCode = async (code: string) => {
+    try {
+      await Share.share({ message: `Join "${info.name}" on IAC Campus: open Messages, New chat, Join with a code, and enter ${code}` });
+    } catch {
+      // the person closed the share sheet
     }
   };
 
@@ -244,6 +276,35 @@ export function GroupChatInfoScreen({ navigation, route }: Props) {
         </View>
       ) : null}
 
+      {admin ? (
+        <View style={styles.block}>
+          <View style={[styles.switchRow, styles.inviteBox, { borderColor: colors.border, borderRadius: radius.md }]}>
+            <View style={styles.text}>
+              <Text variant="smallStrong">Invite code</Text>
+              <Text variant="caption" color="textTertiary">
+                {info.inviteCode ? 'Share this code. Classmates enter it under New chat, then Join with a code.' : 'Make a code so classmates can join without you adding them.'}
+              </Text>
+              {info.inviteCode ? (
+                <Text variant="title3" selectable style={[styles.code, { color: colors.primary }]} accessibilityLabel={`Invite code ${info.inviteCode.split('').join(' ')}`}>
+                  {info.inviteCode}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+          <View style={styles.codeActions}>
+            {info.inviteCode ? (
+              <>
+                <Button title="Share" icon={Share2} size="md" onPress={() => void shareCode(info.inviteCode as string)} />
+                <Button title="New code" variant="secondary" size="md" onPress={() => void makeCode()} />
+                <Button title="Turn off" variant="ghost" size="md" onPress={() => void stopCode()} />
+              </>
+            ) : (
+              <Button title="Make invite code" icon={Link2} size="md" onPress={() => void makeCode()} />
+            )}
+          </View>
+        </View>
+      ) : null}
+
       <Text variant="overline" color="textSecondary" style={styles.section}>
         MEMBERS
       </Text>
@@ -299,6 +360,9 @@ const styles = StyleSheet.create({
   gap: { marginTop: 12 },
   section: { paddingHorizontal: GUTTER, marginTop: 24, marginBottom: 4 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, padding: 14, marginTop: 16 },
+  inviteBox: { marginTop: 0 },
+  code: { letterSpacing: 3, marginTop: 8 },
+  codeActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   actionRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   rowWrap: { paddingVertical: 8 },
   memberPad: { paddingHorizontal: GUTTER },

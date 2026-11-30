@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { API_URL } from '../../config/env';
 import { PALETTE, readableOn, useTheme } from '../../theme';
 import { Text } from './Text';
 
-const TILE_COLORS = [PALETTE.coral, PALETTE.sky, PALETTE.lavender, PALETTE.yellow, PALETTE.green];
+const TILE_COLORS = [PALETTE.coral, PALETTE.sky, PALETTE.lavender, PALETTE.yellow, PALETTE.orange];
 
 /** Deterministic colour for a name, picked from the category palette. */
 export function colorFor(seed: string): string {
@@ -40,10 +40,12 @@ interface Props {
 
 export function Avatar({ name, uri, size = 44, square, tint }: Props) {
   const { typography } = useTheme();
+  const [failed, setFailed] = useState(false);
   const borderRadius = square ? size * 0.3 : size / 2;
-  if (uri) {
+  if (uri && !failed) {
     // Pictures people upload come as a path on our server; a Google picture is already a full address.
-    return <Image source={{ uri: uri.startsWith('/') ? `${API_URL}${uri}` : uri }} style={{ width: size, height: size, borderRadius }} />;
+    // If the picture cannot be loaded, the initials below show instead of an empty circle.
+    return <Image source={{ uri: uri.startsWith('/') ? `${API_URL}${uri}` : uri }} style={{ width: size, height: size, borderRadius }} onError={() => setFailed(true)} />;
   }
   const bg = tint ?? colorFor(name);
   return (

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   Animated,
   FlatList,
+  Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -24,6 +25,10 @@ interface Slide {
   title: string;
   body: string;
   bg: string;
+  /** Pattern colour. Defaults to IAC Navy. */
+  fg?: string;
+  /** Dark background: light text and the official lockup. */
+  onDark?: boolean;
   kind: PatternKind;
 }
 
@@ -33,7 +38,9 @@ const SLIDES: Slide[] = [
     kicker: '01  STAY IN THE LOOP',
     title: 'Your campus.\nYour people.\nYour moments.',
     body: 'Official notices, timetable changes and urgent alerts in one place. Never miss an update buried in a group chat again.',
-    bg: PALETTE.green,
+    bg: PALETTE.ink,
+    fg: PALETTE.orange,
+    onDark: true,
     kind: 'rings',
   },
   {
@@ -55,6 +62,8 @@ const SLIDES: Slide[] = [
 ];
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Onboarding'>;
+
+const IAC_LOGO = require('../../assets/iac-logo-white.png');
 
 export function OnboardingScreen({ navigation }: Props) {
   const { colors } = useTheme();
@@ -104,10 +113,11 @@ export function OnboardingScreen({ navigation }: Props) {
             <PatternArt
               kind={item.kind}
               bg={item.bg}
-              fg={PALETTE.ink}
+              fg={item.fg ?? PALETTE.ink}
               inset={insets.top + 56}
               style={[styles.art, { height: height * 0.5, paddingTop: insets.top }]}>
-              <Text variant="overline" color={PALETTE.ink} style={styles.kicker}>
+              {item.onDark ? <Image source={IAC_LOGO} style={[styles.lockup, { top: insets.top + 24 }]} resizeMode="contain" accessibilityLabel="Institute for Art and Culture" /> : null}
+              <Text variant="overline" color={item.onDark ? PALETTE.paper : PALETTE.ink} style={styles.kicker}>
                 {item.kicker}
               </Text>
             </PatternArt>
@@ -153,12 +163,13 @@ export function OnboardingScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  art: { borderBottomLeftRadius: 36, borderBottomRightRadius: 36, justifyContent: 'flex-end' },
+  art: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, justifyContent: 'flex-end' },
   kicker: { padding: 24 },
+  lockup: { position: 'absolute', left: 24, width: 138, height: 60 },
   copy: { paddingHorizontal: 24, paddingTop: 32 },
   body: { marginTop: 14 },
   skipWrap: { position: 'absolute', right: 20 },
-  skip: { height: 34, paddingHorizontal: 16, borderRadius: 17, backgroundColor: 'rgba(247,246,240,0.95)', alignItems: 'center', justifyContent: 'center' },
+  skip: { height: 34, paddingHorizontal: 16, borderRadius: 4, backgroundColor: 'rgba(245,245,245,0.95)', alignItems: 'center', justifyContent: 'center' },
   bottom: { paddingHorizontal: 24, gap: 20 },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { height: 8, borderRadius: 4 },

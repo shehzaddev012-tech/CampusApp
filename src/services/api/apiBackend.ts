@@ -1,4 +1,4 @@
-﻿import { askNotificationPermission, getNotificationPermission } from '../push/permission';
+import { askNotificationPermission, getNotificationPermission } from '../push/permission';
 import { deleteFcmToken, getFcmToken } from '../push/fcm';
 import { API_URL } from '../../config/env';
 import type {
@@ -28,7 +28,7 @@ import type {
   University,
   Unsubscribe,
 } from '../../types/domain';
-import type { ChatGroupInfo, ChatPresence, ChatThread, Story, StoryPerson, StoryViewer, AppNotification, ChatMessage, ChatSummary, Person, PersonProfile, Book, BookInterested, CvData, Job, MediaPicture, ModerationReport, NoteDetail, NotesList, StudyGroup, StudyGroupDetail, StudyNote } from '../../types/domain';
+import type { ChatGroupInfo, ChatMediaItem, ReactionGroup, ChatRoom, GroupInvitePreview, ChatInChatHit, ChatPresence, ChatSearchHit, ChatState, ChatThread, DeleteManyResult, ForwardResult, StarredMessage, Story, StoryPerson, StoryViewer, AppNotification, ChatMessage, ChatSummary, Person, PersonProfile, Book, BookInterested, CvData, Job, MediaPicture, ModerationReport, NoteDetail, NotesList, StudyGroup, StudyGroupDetail, StudyNote } from '../../types/domain';
 import type { Backend, EventsSnapshot, FeedSnapshot, NotificationsSnapshot } from '../types';
 import { getGoogleIdToken, googleSignOut } from './google';
 import { isRealtimeLive, onChatNudge, onTypingEvent, sendTypingEvent, startRealtime, stopRealtime } from './realtime';
@@ -492,6 +492,8 @@ export const apiBackend: Backend = {
         input.photos.forEach(f => form.append('photos', { uri: f.uri, name: f.name, type: f.type } as unknown as Blob));
         mediaIds = (await api<{ media: { id: string }[] }>('POST', '/v1/media', form)).media.map(m => m.id);
       }
+      // The files were uploaded above; only their ids go on with the listing.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { photos: _photos, ...rest } = input;
       return absBook(await api<Book>('POST', '/v1/books', { ...rest, mediaIds }));
     },
@@ -611,9 +613,60 @@ export const apiBackend: Backend = {
     async deleteGroup(id) {
       await api('DELETE', `/v1/chats/groups/${id}`);
     },
+    async createInvite(id) {
+      return (await api<{ code: string }>('POST', `/v1/chats/groups/${id}/invite`)).code;
+    },
+    async revokeInvite(id) {
+      await api('DELETE', `/v1/chats/groups/${id}/invite`);
+    },
+    previewInvite: code => api<GroupInvitePreview>('GET', `/v1/chats/groups/join/${encodeURIComponent(code)}`),
+    joinByCode: code => api<{ id: string; title: string; joined: boolean }>('POST', `/v1/chats/groups/join/${encodeURIComponent(code)}`),
+    async roomMembers(id, q) {
+      return (await api<{ members: { uid: string; name: string; photoUrl: string | null }[] }>('GET', `/v1/chats/${id}/members${q ? `?q=${encodeURIComponent(q)}` : ''}`)).members;
+    },
+    pinMessage: (id, messageId) => api<ChatRoom>('PUT', `/v1/chats/${id}/pin`, { messageId }),
+    setAnnouncements: (id, on) => api<ChatRoom>('PATCH', `/v1/chats/${id}/room`, { onlyAdminsPost: on }),
     async list() {
       return (await api<{ chats: ChatSummary[] }>('GET', '/v1/chats')).chats;
     },
+    async chats(scope) {
+      const r = await api<{ chats: ChatSummary[]; archived?: { count: number; unread: number } }>('GET', `/v1/chats?scope=${scope}`);
+      return { chats: r.chats, archived: r.archived ?? { count: 0, unread: 0 } };
+    },
+    setState: (id, patch) => api<ChatState>('PATCH', `/v1/chats/${id}/state`, patch),
+    async clearChat(id) {
+      await api('POST', `/v1/chats/${id}/clear`);
+    },
+    async removeChat(id) {
+      await api('DELETE', `/v1/chats/${id}`);
+    },
+    async searchMessages(q) {
+      return (await api<{ results: ChatSearchHit[] }>('GET', `/v1/chats/search?q=${encodeURIComponent(q)}`)).results;
+    },
+    async searchInChat(id, q) {
+      return (await api<{ results: ChatInChatHit[] }>('GET', `/v1/chats/${id}/search?q=${encodeURIComponent(q)}`)).results;
+    },
+    async messagesAround(id, messageId) {
+      const r = await api<ChatThread>('GET', `/v1/chats/${id}/messages?around=${messageId}`);
+      return { ...r, messages: r.messages.map(absChat) };
+    },
+    async olderMessages(id, beforeMs) {
+      const r = await api<ChatThread>('GET', `/v1/chats/${id}/messages?before=${beforeMs}`);
+      return { ...r, messages: r.messages.map(absChat) };
+    },
+    async editMessage(id, messageId, body) {
+      return absChat(await api<ChatMessage>('PATCH', `/v1/chats/${id}/messages/${messageId}`, { body }));
+    },
+    forward: (id, messageIds, targetIds) => api<ForwardResult>('POST', `/v1/chats/${id}/messages/forward`, { messageIds, targetIds }),
+    async star(id, messageId, starred) {
+      const path = `/v1/chats/${id}/messages/${messageId}/star`;
+      return absChat(await (starred ? api<ChatMessage>('PUT', path) : api<ChatMessage>('DELETE', path)));
+    },
+    async starred(beforeMs) {
+      const r = await api<{ starred: StarredMessage[] }>('GET', `/v1/starred${beforeMs ? `?before=${beforeMs}` : ''}`);
+      return r.starred.map(s => ({ ...s, message: absChat(s.message) }));
+    },
+    deleteMessages: (id, messageIds, scope) => api<DeleteManyResult>('POST', `/v1/chats/${id}/messages/delete`, { ids: messageIds, for: scope }),
     async people(q) {
       return (await api<{ people: Person[] }>('GET', `/v1/people?q=${encodeURIComponent(q)}`)).people;
     },
@@ -622,10 +675,10 @@ export const apiBackend: Backend = {
     room: (kind, id) => api<{ id: string; title: string }>('GET', `/v1/chats/${kind}/${id}`),
     async messages(id) {
       const r = await api<ChatThread>('GET', `/v1/chats/${id}/messages`);
-      return { messages: r.messages.map(absChat), receipts: r.receipts };
+      return { ...r, messages: r.messages.map(absChat) };
     },
-    async send(id, body, replyTo) {
-      return absChat(await api<ChatMessage>('POST', `/v1/chats/${id}/messages`, { body, ...(replyTo ? { replyTo } : {}) }));
+    async send(id, body, replyTo, mentions) {
+      return absChat(await api<ChatMessage>('POST', `/v1/chats/${id}/messages`, { body, ...(replyTo ? { replyTo } : {}), ...(mentions && mentions.length > 0 ? { mentions } : {}) }));
     },
     async deleteMessage(id, messageId, scope) {
       await api('DELETE', `/v1/chats/${id}/messages/${messageId}?for=${scope}`);
@@ -643,6 +696,22 @@ export const apiBackend: Backend = {
       }
       form.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
       return absChat(await api<ChatMessage>('POST', `/v1/chats/${id}/attachments`, form));
+    },
+    async sendVoice(id, file, durationMs, replyTo) {
+      const form = new FormData();
+      form.append('durationMs', String(Math.round(durationMs)));
+      if (replyTo) {
+        form.append('replyTo', replyTo);
+      }
+      form.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+      return absChat(await api<ChatMessage>('POST', `/v1/chats/${id}/attachments`, form));
+    },
+    async media(id, type, beforeMs) {
+      const r = await api<{ items: ChatMediaItem[]; more: boolean }>('GET', `/v1/chats/${id}/media?type=${type}${beforeMs ? `&before=${beforeMs}` : ''}`);
+      return { items: r.items.map(i => ({ ...absChat(i), links: i.links })), more: r.more };
+    },
+    async reactionsOf(id, messageId) {
+      return (await api<{ reactions: ReactionGroup[] }>('GET', `/v1/chats/${id}/messages/${messageId}/reactions`)).reactions;
     },
     async react(id, messageId, emoji) {
       const path = `/v1/chats/${id}/messages/${messageId}/reaction`;

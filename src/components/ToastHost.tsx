@@ -33,7 +33,7 @@ export function ToastHost() {
     return null;
   }
 
-  const dot = toast.tone === 'alert' ? colors.coral : toast.tone === 'success' ? PALETTE.green : colors.sky;
+  const dot = toast.tone === 'alert' ? colors.coral : toast.tone === 'success' ? PALETTE.orange : colors.sky;
 
   return (
     <Animated.View
@@ -63,7 +63,7 @@ export function ToastHost() {
             {toast.title}
           </Text>
           {toast.body ? (
-            <Text variant="small" color="rgba(247,246,240,0.75)" numberOfLines={2}>
+            <Text variant="small" color="rgba(245,245,245,0.75)" numberOfLines={2}>
               {toast.body}
             </Text>
           ) : null}

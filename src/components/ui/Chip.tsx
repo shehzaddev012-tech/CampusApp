@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { PALETTE, useTheme } from '../../theme';
+import { PALETTE, sizes, useTheme } from '../../theme';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 import type { IconType } from './types';
@@ -25,12 +25,13 @@ export function Chip({ label, selected, onPress, icon: Icon, dot }: Props) {
     <PressableScale
       onPress={onPress}
       scaleTo={0.96}
+      hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       style={[
         styles.base,
         {
-          borderRadius: radius.pill,
+          borderRadius: radius.sm,
           backgroundColor: selected ? selBg : colors.surface,
           borderColor: selected ? selBg : colors.border,
         },
@@ -51,7 +52,7 @@ export function Chip({ label, selected, onPress, icon: Icon, dot }: Props) {
 }
 
 const styles = StyleSheet.create({
-  base: { paddingHorizontal: 14, height: 36, borderWidth: 1, justifyContent: 'center' },
+  base: { paddingHorizontal: 14, height: sizes.chip, borderWidth: 1, justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   withLead: { marginLeft: 7 },

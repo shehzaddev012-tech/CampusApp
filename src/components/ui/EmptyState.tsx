@@ -40,7 +40,7 @@ export function EmptyState({ icon: Icon, title, message, actionLabel, onAction }
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32 },
-  bubble: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  bubble: { width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   title: { marginBottom: 6 },
   action: { marginTop: 20 },
 });

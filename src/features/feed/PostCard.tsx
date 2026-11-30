@@ -71,7 +71,7 @@ export function PostCard({ post, liked, saved, onPress, onLike, onSave }: Props)
         {post.channel ? <Badge label={post.channel} tone="neutral" /> : null}
       </View>
 
-      <View style={[styles.footer, { borderTopColor: isAlert ? 'rgba(20,35,29,0.08)' : colors.border }]}>
+      <View style={[styles.footer, { borderTopColor: isAlert ? 'rgba(18,18,59,0.08)' : colors.border }]}>
         <PressableScale onPress={onLike} scaleTo={0.9} accessibilityLabel="Like" style={styles.action}>
           <Heart
             size={18}

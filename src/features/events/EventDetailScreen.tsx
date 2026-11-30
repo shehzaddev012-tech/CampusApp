@@ -215,7 +215,8 @@ export function EventDetailScreen({ navigation, route }: Props) {
           <Card padding={16} style={styles.seats}>
             <View style={styles.seatsTop}>
               <Text variant="title3">{event.goingCount} going</Text>
-              <Text variant="smallStrong" color={full ? 'coralText' : 'textSecondary'}>
+              {/* Stacked, not side by side: a right-hand label gets clipped on narrow screens. */}
+              <Text variant="smallStrong" color={full ? 'coralText' : 'textSecondary'} style={styles.seatsNote}>
                 {left === null ? 'Open to everyone' : full ? 'Event is full' : `${left} seats left`}
               </Text>
             </View>
@@ -414,7 +415,7 @@ export function EventDetailScreen({ navigation, route }: Props) {
               <Button
                 title={pendingGuests > 0 ? `Guest requests (${pendingGuests})` : 'Guest requests'}
                 icon={UserCheck}
-                variant="soft"
+                variant="ghost"
                 size="md"
                 style={styles.blockBtn}
                 onPress={() => navigation.navigate('GuestApprovals')}
@@ -422,12 +423,12 @@ export function EventDetailScreen({ navigation, route }: Props) {
               <Button
                 title="Who is coming"
                 icon={Users}
-                variant="soft"
+                variant="ghost"
                 size="md"
                 style={styles.blockBtn}
                 onPress={() => navigation.navigate('EventAttendees', { eventId: event.id, title: event.title })}
               />
-              <Button title="Edit event" icon={Pencil} variant="soft" size="md" style={styles.blockBtn} onPress={() => navigation.navigate('EventComposer', { eventId: event.id })} />
+              <Button title="Edit event" icon={Pencil} variant="ghost" size="md" style={styles.blockBtn} onPress={() => navigation.navigate('EventComposer', { eventId: event.id })} />
               <Button title="Delete this event" icon={Trash2} variant="danger" size="md" style={styles.blockBtn} onPress={deleteEvent} />
             </Card>
           ) : null}
@@ -473,7 +474,8 @@ const styles = StyleSheet.create({
   metaText: { marginLeft: 12, flex: 1 },
   blurb: { marginTop: 20 },
   seats: { marginTop: 22 },
-  seatsTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  seatsNote: { marginTop: 2 },
+  seatsTop: { marginBottom: 2 },
   bar: { height: 8, borderRadius: 4, marginTop: 12, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
   seatsFoot: { marginTop: 10 },
@@ -484,11 +486,11 @@ const styles = StyleSheet.create({
   slotCard: { flex: 1, borderWidth: 1, padding: 14 },
   actions: { marginTop: 28, gap: 12 },
   quick: { flexDirection: 'row', gap: 10 },
-  quickBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 14, borderWidth: 1 },
+  quickBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 8, borderWidth: 1 },
   quickText: { marginLeft: 8 },
   block: { marginTop: 16 },
   blockRow: { flexDirection: 'row', alignItems: 'center' },
-  blockIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  blockIcon: { width: 44, height: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   blockText: { flex: 1, marginLeft: 14 },
   blockBtn: { marginTop: 14 },
   stars: { flexDirection: 'row', gap: 8, marginVertical: 14 },

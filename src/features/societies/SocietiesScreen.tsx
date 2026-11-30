@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   coverAbout: { marginTop: 3 },
   coverFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
   coverNext: { flex: 1, marginRight: 10 },
-  pill: { height: 34, paddingHorizontal: 18, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  pill: { height: 34, paddingHorizontal: 18, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
 
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, marginTop: 4 },
   gridName: { marginTop: 12, marginBottom: 6, minHeight: 44 },

@@ -6,7 +6,7 @@
   LostItem,
   LostReply,
   NewLostItemInput,
-  Story, StoryPerson, StoryViewer, ChatGroupInfo, ChatMessage, ChatPresence, ChatThread, ChatSummary, Person, PersonProfile, Book, BookInterested, CvData, CvProfileInput, Job, JobKind, ModerationReport, NewBookInput, NewGroupInput, NewJobInput, NewNoteInput, NoteDetail, NoteKind, NotesList, ReportReason, ReportTarget, StudyGroup, StudyGroupDetail, StudyNote,
+  Story, StoryPerson, StoryViewer, ChatGroupInfo, ChatRoom, GroupInvitePreview, ChatMediaItem, ChatMediaType, ReactionGroup, ChatMessage, ChatPresence, ChatThread, ChatSummary, ChatList, ChatState, ChatStatePatch, ChatSearchHit, ChatInChatHit, StarredMessage, ForwardResult, DeleteManyResult, Person, PersonProfile, Book, BookInterested, CvData, CvProfileInput, Job, JobKind, ModerationReport, NewBookInput, NewGroupInput, NewJobInput, NewNoteInput, NoteDetail, NoteKind, NotesList, ReportReason, ReportTarget, StudyGroup, StudyGroupDetail, StudyNote,
   StudentCard,
   Album,
   AlbumView,
@@ -239,7 +239,32 @@ export interface ChatService {
   onNudge(cb: (conversationId: string) => void): Unsubscribe;
   /** True while the live connection is up. The screens then check the server only now and then. */
   isLive(): boolean;
+  /** My chats that are not archived (pinned first). */
   list(): Promise<ChatSummary[]>;
+  /** The main list with the "Archived" summary, or the archived chats themselves. */
+  chats(scope: 'main' | 'archived'): Promise<ChatList>;
+  /** Pin, archive, mute or mark as unread: only my own view changes. */
+  setState(id: string, patch: ChatStatePatch): Promise<ChatState>;
+  /** Clears my history of this chat (the other people keep theirs). */
+  clearChat(id: string): Promise<void>;
+  /** Takes the chat off my list until somebody writes again. Nothing is deleted for anyone else. */
+  removeChat(id: string): Promise<void>;
+  /** Searches the text of every chat I am in. */
+  searchMessages(q: string): Promise<ChatSearchHit[]>;
+  /** Searches inside one chat, newest first. */
+  searchInChat(id: string, q: string): Promise<ChatInChatHit[]>;
+  /** Up to 25 messages before and after one message (to jump to a search result). */
+  messagesAround(id: string, messageId: string): Promise<ChatThread>;
+  /** The 50 messages before `beforeMs`. */
+  olderMessages(id: string, beforeMs: number): Promise<ChatThread>;
+  /** Changes the text of my own message (within 15 minutes). */
+  editMessage(id: string, messageId: string, body: string): Promise<ChatMessage>;
+  /** Sends copies of messages to up to five other chats. */
+  forward(id: string, messageIds: string[], targetIds: string[]): Promise<ForwardResult>;
+  star(id: string, messageId: string, starred: boolean): Promise<ChatMessage>;
+  starred(beforeMs?: number): Promise<StarredMessage[]>;
+  /** Deletes several messages: "me" for any, "everyone" only my own recent texts. */
+  deleteMessages(id: string, messageIds: string[], scope: 'me' | 'everyone'): Promise<DeleteManyResult>;
   /** Groups made by students. The creator is its first admin. */
   createGroup(input: { name: string; about: string; memberIds: string[] }): Promise<{ id: string; title: string }>;
   groupInfo(id: string): Promise<ChatGroupInfo>;
@@ -249,14 +274,31 @@ export interface ChatService {
   setGroupAdmin(id: string, userId: string, admin: boolean): Promise<void>;
   leaveGroup(id: string): Promise<void>;
   deleteGroup(id: string): Promise<void>;
+  /** Makes a fresh invite code (the old one stops working). Admins only. */
+  createInvite(id: string): Promise<string>;
+  revokeInvite(id: string): Promise<void>;
+  previewInvite(code: string): Promise<GroupInvitePreview>;
+  joinByCode(code: string): Promise<{ id: string; title: string; joined: boolean }>;
+  /** The other people in a room, A to Z (for choosing who to @mention). */
+  roomMembers(id: string, q?: string): Promise<{ uid: string; name: string; photoUrl: string | null }[]>;
+  /** Pins a message at the top of the room, or removes the pin (null). Admins and society heads only. */
+  pinMessage(id: string, messageId: string | null): Promise<ChatRoom>;
+  /** A society head turns announcement mode (only admins write) on or off for the society's room. */
+  setAnnouncements(id: string, on: boolean): Promise<ChatRoom>;
   people(q: string): Promise<Person[]>;
   person(userId: string): Promise<PersonProfile>;
   startDm(userId: string): Promise<{ id: string; title: string }>;
   room(kind: 'society' | 'group', id: string): Promise<{ id: string; title: string }>;
   /** The newest 50 messages, oldest first, and how far the others have received and read them (for the ticks). */
   messages(id: string): Promise<ChatThread>;
-  /** `replyTo` = the id of the message being answered. */
-  send(id: string, body: string, replyTo?: string): Promise<ChatMessage>;
+  /** `replyTo` = the id of the message being answered; `mentions` = people tagged with @ (group, society and study rooms). */
+  send(id: string, body: string, replyTo?: string, mentions?: string[]): Promise<ChatMessage>;
+  /** A voice message recorded in the app (`durationMs` = how long it is). */
+  sendVoice(id: string, file: PickedPhoto, durationMs: number, replyTo?: string): Promise<ChatMessage>;
+  /** Pictures, documents or messages with links shared in a chat, newest first (40 at a time). */
+  media(id: string, type: ChatMediaType, beforeMs?: number): Promise<{ items: ChatMediaItem[]; more: boolean }>;
+  /** Who reacted with what to one message. */
+  reactionsOf(id: string, messageId: string): Promise<ReactionGroup[]>;
   /** A picture or a document (PDF, Word, Excel, PowerPoint), with an optional caption. */
   sendAttachment(id: string, file: PickedPhoto, caption?: string, replyTo?: string): Promise<ChatMessage>;
   /** "For me" hides it from my view; "for everyone" (my own messages, within two days) removes its content for all. */

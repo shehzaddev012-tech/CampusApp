@@ -100,7 +100,7 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
 }
 
 const styles = StyleSheet.create({
-  art: { height: 168, borderRadius: 28, marginTop: 4 },
+  art: { height: 168, borderRadius: 12, marginTop: 4 },
   artCenter: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   iconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   head: { marginTop: 24, gap: 12 },

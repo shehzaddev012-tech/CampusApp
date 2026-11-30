@@ -63,7 +63,7 @@ export function ComposerScreen({ navigation, route }: Props) {
   const society = kind === 'society' ? (mine.find(s => s.id === societyId) ?? (mine.length === 1 ? mine[0] : undefined)) : undefined;
   const needsSociety = kind === 'society';
   const valid = title.trim().length >= 3 && body.trim().length >= 10 && (!needsSociety || !!society);
-  const source = kind === 'society' ? (society?.name ?? 'Choose a society') : defaultSource(kind, membership.role, membership, university);
+  const source = kind === 'society' ? (society?.name ?? 'a society (choose below)') : defaultSource(kind, membership.role, membership, university);
 
   const publish = async () => {
     if (!valid || busy) {
@@ -194,7 +194,7 @@ export function ComposerScreen({ navigation, route }: Props) {
                 value={pinned}
                 onValueChange={setPinned}
                 trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor={pinned ? '#14231D' : '#FFFFFF'}
+                thumbColor={pinned ? '#12123B' : '#FFFFFF'}
               />
             </View>
           </Card>
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   pinCard: { marginTop: 22 },
   pinRow: { flexDirection: 'row', alignItems: 'center' },
   pinText: { flex: 1, marginRight: 12 },
-  note: { flexDirection: 'row', alignItems: 'flex-start', padding: 14, borderRadius: 16, marginTop: 18 },
+  note: { flexDirection: 'row', alignItems: 'flex-start', padding: 14, borderRadius: 8, marginTop: 18 },
   noteText: { flex: 1, marginLeft: 10 },
   cta: { marginTop: 28 },
 });

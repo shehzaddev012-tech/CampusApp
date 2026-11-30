@@ -62,6 +62,6 @@ export function ListRow({ icon: Icon, title, subtitle, onPress, right, destructi
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
-  icon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 36, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   texts: { flex: 1, marginLeft: 12 },
 });

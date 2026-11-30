@@ -29,7 +29,7 @@ export function Skeleton({ width = '100%', height = 16, radius = 8, style }: Pro
   return (
     <Animated.View
       style={[
-        { width, height, borderRadius: radius, backgroundColor: colors.surfaceAlt, opacity },
+        { width, height, borderRadius: Math.min(radius, 12), backgroundColor: colors.surfaceAlt, opacity },
         style,
       ]}
     />

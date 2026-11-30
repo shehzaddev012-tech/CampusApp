@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: GUTTER, paddingTop: 12 },
   section: { flexDirection: 'row', gap: 14, marginBottom: 26 },
-  icon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 36, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   sectionText: { flex: 1 },
   body: { marginTop: 4 },
   delete: { marginTop: 8 },

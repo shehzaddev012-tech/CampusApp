@@ -177,7 +177,7 @@ function PassCard({ pass, universityId, eventTitle }: { pass: GuestPass; univers
             <QRCode
               value={encodeGuestPass(universityId, pass.eventId, pass.id, pass.code)}
               size={170}
-              color="#14231D"
+              color="#12123B"
               backgroundColor="#FFFFFF"
               ecl="M"
               quietZone={12}
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   passHead: { flexDirection: 'row', alignItems: 'center' },
   passText: { flex: 1, marginRight: 10 },
   qrWrap: { alignItems: 'center', marginTop: 16, gap: 6 },
-  qrBox: { backgroundColor: '#FFFFFF', padding: 14, borderRadius: 18, borderWidth: 1, borderColor: '#E5E8E1' },
+  qrBox: { backgroundColor: '#FFFFFF', padding: 14, borderRadius: 8, borderWidth: 1, borderColor: '#E4E5EE' },
   qrCode: { marginTop: 4 },
   rejected: { marginTop: 18 },
 });

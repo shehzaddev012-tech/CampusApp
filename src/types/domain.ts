@@ -680,7 +680,32 @@ export interface ChatGroupInfo {
   onlyAdminsPost: boolean;
   createdAt: number;
   myRole: 'member' | 'admin';
+  /** The live invite code (admins only; null when there is none). */
+  inviteCode: string | null;
   members: ChatGroupMember[];
+}
+/** What a person sees before joining a group with a code. */
+export interface GroupInvitePreview {
+  id: string;
+  name: string;
+  about: string;
+  people: number;
+  alreadyIn: boolean;
+}
+/** The message pinned at the top of a room. */
+export interface PinnedMessage {
+  id: string;
+  senderName: string;
+  body: string;
+  attachmentKind: 'image' | 'file' | 'audio' | null;
+}
+/** Who may do what in a room, and what is pinned. */
+export interface ChatRoom {
+  onlyAdminsPost: boolean;
+  canPost: boolean;
+  /** Admin of a group students made, or head of a society's room. */
+  canAdmin: boolean;
+  pinned: PinnedMessage | null;
 }
 export interface ChatSummary {
   id: string;
@@ -694,6 +719,69 @@ export interface ChatSummary {
   memberCount: number | null;
   lastMessage: { body: string; at: number; sender: string | null } | null;
   unread: number;
+  /** My own organising of this chat: nothing here is visible to anyone else. */
+  pinned: boolean;
+  archived: boolean;
+  muted: boolean;
+  /** When the mute ends (ms). Null while muted means "for good". */
+  mutedUntil: number | null;
+  /** "Mark as unread": a dot until I open the chat. */
+  markedUnread: boolean;
+}
+/** The chat list, plus how many chats sit in "Archived" and whether any of them has news. */
+export interface ChatList {
+  chats: ChatSummary[];
+  archived: { count: number; unread: number };
+}
+/** What I can change about one chat. `mutedFor: null` switches the mute off. */
+export interface ChatStatePatch {
+  pinned?: boolean;
+  archived?: boolean;
+  mutedFor?: '8h' | '1w' | 'always' | null;
+  unread?: boolean;
+}
+/** How one chat stands for me after a change. */
+export interface ChatState {
+  pinned: boolean;
+  archived: boolean;
+  muted: boolean;
+  mutedUntil: number | null;
+  markedUnread: boolean;
+}
+/** A message found by searching all my chats. */
+export interface ChatSearchHit {
+  messageId: string;
+  conversationId: string;
+  kind: ChatSummary['kind'];
+  title: string;
+  otherUserId: string | null;
+  otherPhotoUrl: string | null;
+  targetId: string | null;
+  senderName: string;
+  mine: boolean;
+  at: number;
+  snippet: string;
+}
+/** A message found by searching inside one chat. */
+export interface ChatInChatHit {
+  messageId: string;
+  senderName: string;
+  mine: boolean;
+  at: number;
+  snippet: string;
+}
+export interface StarredMessage {
+  message: ChatMessage;
+  starredAt: number;
+  chat: { id: string; kind: ChatSummary['kind']; title: string; otherUserId: string | null; otherPhotoUrl: string | null; targetId: string | null };
+}
+export interface ForwardResult {
+  sent: { targetId: string; messageIds: string[] }[];
+  failed: { targetId: string; reason: string }[];
+}
+export interface DeleteManyResult {
+  deleted: string[];
+  skipped: { id: string; reason: string }[];
 }
 /** The quick reactions (the same six the server accepts). */
 export const CHAT_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
@@ -703,7 +791,9 @@ export interface ChatReaction {
   mine: boolean;
 }
 export interface ChatAttachment {
-  kind: 'image' | 'file';
+  kind: 'image' | 'file' | 'audio';
+  /** Voice messages: how long they are (ms). */
+  durationMs: number | null;
   name: string;
   mime: string;
   bytes: number;
@@ -718,8 +808,18 @@ export interface ChatQuote {
   id: string;
   senderName: string;
   body: string;
-  attachmentKind: 'image' | 'file' | null;
+  attachmentKind: 'image' | 'file' | 'audio' | null;
   deleted: boolean;
+}
+/** One thing shared in a chat, for the Media, docs and links screen (`links` is filled for the Links tab). */
+export interface ChatMediaItem extends ChatMessage {
+  links: string[];
+}
+export type ChatMediaType = 'media' | 'docs' | 'links';
+/** Who reacted with one emoji. */
+export interface ReactionGroup {
+  emoji: string;
+  users: { uid: string; name: string; photoUrl: string | null; mine: boolean }[];
 }
 export interface ChatMessage {
   id: string;
@@ -736,6 +836,15 @@ export interface ChatMessage {
   replyTo: ChatQuote | null;
   attachment: ChatAttachment | null;
   reactions: ChatReaction[];
+  /** Changed after it was sent (within 15 minutes). */
+  edited: boolean;
+  editedAt: number | null;
+  /** Forwarded from somewhere else; names who wrote it first (null name = that person is gone). */
+  forwarded: { fromName: string | null; fromMine: boolean } | null;
+  /** I starred it (nobody else sees that). */
+  starred: boolean;
+  /** People tagged with @ in it. */
+  mentions: { uid: string; name: string }[];
 }
 /** How far the other people have received / read the conversation (ms). Null for big rooms, which show no ticks. */
 export interface ChatReceipts {
@@ -745,6 +854,11 @@ export interface ChatReceipts {
 export interface ChatThread {
   messages: ChatMessage[];
   receipts: ChatReceipts | null;
+  /** There are older messages than the first one returned. */
+  hasOlder: boolean;
+  /** There are newer messages than the last one returned (only when a window around a message was asked for). */
+  hasNewer: boolean;
+  room: ChatRoom;
 }
 export interface ChatPresence {
   online: boolean;

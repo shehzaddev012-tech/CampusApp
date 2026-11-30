@@ -20,5 +20,8 @@ export function greeting(date = new Date()): string {
 }
 
 export function firstName(full: string | undefined | null): string {
-  return (full ?? '').trim().split(/\s+/)[0] || 'there';
+  // Skip titles, so "Dr. Imran Raza" is greeted as Imran, not "Dr.".
+  const words = (full ?? '').trim().split(/\s+/).filter(Boolean);
+  const real = words.find(w => !/^(dr|prof|mr|mrs|ms|miss|engr|ar|sir|madam)\.?$/i.test(w));
+  return real ?? words[0] ?? 'there';
 }

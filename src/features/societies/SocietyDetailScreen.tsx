@@ -11,12 +11,13 @@ import { backend } from '../../services';
 import { ApiError } from '../../services/api/http';
 import { useSession } from '../../store/sessionStore';
 import { useToast } from '../../store/toastStore';
-import { GUTTER, PALETTE, useTheme } from '../../theme';
+import { GUTTER, useTheme } from '../../theme';
 import type { SocietyDetail, SocietyMember } from '../../types/domain';
 import { confirm } from '../../utils/confirm';
 import { timeAgo } from '../../utils/time';
 import { categoryArt } from '../events/eventArt';
 import { EventRow } from '../events/EventCard';
+import { firstName } from '../../utils/comingSoon';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'SocietyDetail'>;
 
@@ -187,12 +188,12 @@ export function SocietyDetailScreen({ navigation, route }: Props) {
                   Manage
                 </Text>
                 <View style={styles.manageRow}>
-                  <Button title="Edit" size="md" variant="secondary" icon={Pencil} fullWidth={false} onPress={() => navigation.navigate('SocietyForm', { societyId })} />
-                  {iAmHead || isAdmin ? <Button title="Post update" size="md" variant="soft" icon={Megaphone} fullWidth={false} onPress={() => navigation.navigate('Composer')} /> : null}
+                  <Button title="Edit" size="md" variant="ghost" icon={Pencil} fullWidth={false} onPress={() => navigation.navigate('SocietyForm', { societyId })} />
+                  {iAmHead || isAdmin ? <Button title="Post update" size="md" variant="ghost" icon={Megaphone} fullWidth={false} onPress={() => navigation.navigate('Composer')} /> : null}
                 </View>
                 {isAdmin ? (
                   <View style={styles.manageRow}>
-                    <Button title="Add a head" size="md" variant="soft" icon={UserPlus} fullWidth={false} onPress={() => navigation.navigate('MemberPicker', { societyId })} />
+                    <Button title="Add a head" size="md" variant="ghost" icon={UserPlus} fullWidth={false} onPress={() => navigation.navigate('MemberPicker', { societyId })} />
                     <Button title="Delete" size="md" variant="danger" icon={Trash2} fullWidth={false} onPress={confirmDelete} />
                   </View>
                 ) : null}
@@ -262,7 +263,7 @@ export function SocietyDetailScreen({ navigation, route }: Props) {
                   <View key={m.uid} style={styles.member}>
                     <Avatar name={m.name} uri={m.photoUrl} size={44} />
                     <Text variant="caption" numberOfLines={1} color={m.role === 'head' ? 'text' : 'textSecondary'} style={styles.memberName}>
-                      {m.name.split(' ')[0]}
+                      {firstName(m.name)}
                     </Text>
                   </View>
                 ))}
@@ -285,7 +286,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: GUTTER, paddingTop: 16 },
   skel: { marginTop: 16 },
-  art: { height: 150, borderRadius: 28, padding: 16 },
+  art: { height: 150, borderRadius: 12, padding: 16 },
   title: { marginTop: 20 },
   stats: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' },
   statText: { marginRight: 4 },

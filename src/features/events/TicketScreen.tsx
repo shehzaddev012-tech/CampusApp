@@ -54,9 +54,11 @@ export function TicketScreen({ navigation, route }: Props) {
           <PatternArt kind={art.kind} bg={art.bg} fg={art.fg} style={styles.head}>
             <View style={styles.headContent}>
               <Badge label={event.category} tone="ink" />
-              <Text variant="title2" color={PALETTE.ink} numberOfLines={2}>
-                {event.title}
-              </Text>
+              <View style={styles.titleStrip}>
+                <Text variant="title3" color={PALETTE.white} numberOfLines={2}>
+                  {event.title}
+                </Text>
+              </View>
             </View>
           </PatternArt>
 
@@ -68,10 +70,10 @@ export function TicketScreen({ navigation, route }: Props) {
 
           <View style={styles.qrWrap}>
             <View style={styles.qrBox}>
-              <QRCode value={value} size={200} color="#14231D" backgroundColor="#FFFFFF" ecl="M" />
+              <QRCode value={value} size={200} color="#12123B" backgroundColor="#FFFFFF" ecl="M" />
               {used ? (
                 <View style={styles.usedOverlay}>
-                  <CircleCheck size={56} color="#14231D" strokeWidth={2} />
+                  <CircleCheck size={56} color="#12123B" strokeWidth={2} />
                   <Text variant="title3" color={PALETTE.ink} style={styles.usedText}>
                     Checked in
                   </Text>
@@ -139,28 +141,29 @@ const styles = StyleSheet.create({
   ticket: { borderWidth: 1, overflow: 'hidden' },
   head: { height: 120 },
   headContent: { flex: 1, padding: 18, justifyContent: 'space-between' },
+  titleStrip: { alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: PALETTE.ink, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 4 },
   cut: { height: 24, justifyContent: 'center' },
   dashed: { borderTopWidth: 1.5, borderStyle: 'dashed', marginHorizontal: 22 },
   notch: { position: 'absolute', width: 24, height: 24, borderRadius: 12, top: 0 },
   notchLeft: { left: -12 },
   notchRight: { right: -12 },
   qrWrap: { alignItems: 'center', paddingTop: 8, paddingBottom: 6 },
-  qrBox: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 20, borderWidth: 1, borderColor: '#E5E8E1' },
+  qrBox: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 8, borderWidth: 1, borderColor: '#E4E5EE' },
   usedOverlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(199,243,107,0.94)',
-    borderRadius: 20,
+    backgroundColor: 'rgba(255,102,0,0.96)',
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   usedText: { marginTop: 8 },
   code: { marginTop: 12 },
   info: { padding: 20, paddingTop: 14, gap: 8 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowValue: { flexShrink: 1, marginLeft: 16, textAlign: 'right' },
   inline: { flexDirection: 'row', alignItems: 'center' },
   inlineText: { marginLeft: 8, flex: 1 },

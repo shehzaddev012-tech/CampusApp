@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Search, UsersRound } from 'lucide-react-native';
+import { KeyRound, Search, UsersRound } from 'lucide-react-native';
 
 import { Avatar, EmptyState, Input, PressableScale, Text, TopBar } from '../../components/ui';
 import type { AppStackParamList } from '../../navigation/types';
@@ -52,19 +52,34 @@ export function NewChatScreen({ navigation }: Props) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 32 }]}
         ListHeaderComponent={
-          <PressableScale onPress={() => navigation.replace('NewGroup')} scaleTo={0.98} accessibilityRole="button" accessibilityLabel="New group" style={styles.rowWrap}>
-            <View style={styles.row}>
-              <View style={[styles.groupIcon, { backgroundColor: colors.primary }]}>
-                <UsersRound size={22} color={colors.onPrimary} />
+          <View>
+            <PressableScale onPress={() => navigation.replace('NewGroup')} scaleTo={0.98} accessibilityRole="button" accessibilityLabel="New group" style={styles.rowWrap}>
+              <View style={styles.row}>
+                <View style={[styles.groupIcon, { backgroundColor: colors.primary }]}>
+                  <UsersRound size={22} color={colors.onPrimary} />
+                </View>
+                <View style={styles.text}>
+                  <Text variant="cardTitle">New group</Text>
+                  <Text variant="caption" color="textTertiary">
+                    Chat with several classmates at once
+                  </Text>
+                </View>
               </View>
-              <View style={styles.text}>
-                <Text variant="cardTitle">New group</Text>
-                <Text variant="caption" color="textTertiary">
-                  Chat with several classmates at once
-                </Text>
+            </PressableScale>
+            <PressableScale onPress={() => navigation.replace('JoinGroup')} scaleTo={0.98} accessibilityRole="button" accessibilityLabel="Join a group with a code" style={styles.rowWrap}>
+              <View style={styles.row}>
+                <View style={[styles.groupIcon, { backgroundColor: colors.primary }]}>
+                  <KeyRound size={22} color={colors.onPrimary} />
+                </View>
+                <View style={styles.text}>
+                  <Text variant="cardTitle">Join with a code</Text>
+                  <Text variant="caption" color="textTertiary">
+                    A classmate shared an invite code with you
+                  </Text>
+                </View>
               </View>
-            </View>
-          </PressableScale>
+            </PressableScale>
+          </View>
         }
         ListEmptyComponent={people === null ? <View /> : <EmptyState icon={Search} title="No one found" message="Only students at your university can be found." />}
         ListFooterComponent={people && people.length > 0 ? <Text variant="caption" color="textTertiary" style={styles.count}>{people.length} {people.length === 1 ? 'contact' : 'contacts'}</Text> : undefined}

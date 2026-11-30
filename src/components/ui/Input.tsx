@@ -1,7 +1,7 @@
 import React, { ReactNode, useState } from 'react';
 import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 
-import { useTheme } from '../../theme';
+import { sizes, useTheme } from '../../theme';
 import { Text } from './Text';
 import type { IconType } from './types';
 
@@ -79,7 +79,7 @@ export function Input({ label, icon: Icon, error, hint, right, onFocus, onBlur, 
 
 const styles = StyleSheet.create({
   label: { marginBottom: 8 },
-  field: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, minHeight: 52 },
+  field: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, minHeight: sizes.field },
   fieldMulti: { minHeight: 140, alignItems: 'flex-start', paddingVertical: 14 },
   input: { flex: 1, paddingVertical: 0 },
   inputMulti: { textAlignVertical: 'top', minHeight: 110 },

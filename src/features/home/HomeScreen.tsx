@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -16,6 +16,7 @@ import {
   Megaphone,
   MessageCircle,
   PackageSearch,
+  ScanLine,
   Search,
   Ticket,
   Users,
@@ -52,12 +53,14 @@ export function HomeScreen() {
   const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const stack = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const user = useSession(s => s.user);
+  const isGate = useSession(s => s.membership?.role) === 'security';
   const university = useSession(s => s.university);
   const membership = useSession(s => s.membership);
   const posts = useFeed(s => s.posts);
   const feedStatus = useFeed(s => s.status);
   const unread = useNotifications(selectUnreadCount);
   const events = useEvents(s => s.events);
+  const eventStatus = useEvents(s => s.status);
   const featured = useMemo(() => featuredEvent(events), [events]);
   const railEvents = useMemo(
     () => upcomingEvents(events).filter(e => e.id !== featured?.id).slice(0, 6),
@@ -110,19 +113,14 @@ export function HomeScreen() {
 
       {/* Hero */}
       <FadeIn>
-        <Text variant="smallStrong" color="textSecondary" style={styles.greeting}>
-          {greeting()}, {firstName(user?.name)}
-        </Text>
-        <Text variant="display">
-          Life happens{'\n'}
-          <Text
-            variant="display"
-            style={{ backgroundColor: colors.primary, color: PALETTE.ink }}>
-            on campus.
+        <Text variant="hero">
+          {greeting()},{'\n'}
+          <Text variant="hero" style={{ backgroundColor: colors.primary, color: PALETTE.ink }}>
+            {firstName(user?.uid === 'offline' ? '' : user?.name)}
           </Text>
         </Text>
         <Text variant="bodyLg" color="textSecondary" style={styles.heroSub}>
-          Find what's happening. Meet your people.
+          {summaryLine(thisWeek, unread)}
         </Text>
       </FadeIn>
 
@@ -130,6 +128,11 @@ export function HomeScreen() {
         <FadeIn key={featured.id} delay={120} style={styles.featured}>
           <FeaturedEventCard event={featured} />
         </FadeIn>
+      ) : eventStatus !== 'ready' ? (
+        // While events are still loading, hold the place of the featured card instead of leaving a blank gap.
+        <View style={styles.featured}>
+          <Skeleton height={420} radius={12} />
+        </View>
       ) : (
         <View style={styles.featured} />
       )}
@@ -155,80 +158,7 @@ export function HomeScreen() {
         </>
       ) : null}
 
-      {/* Quick access: a mosaic, not a row of identical icons */}
-      <SectionHeader eyebrow="Jump to" title="Quick access" />
-      <View style={styles.mosaic}>
-        <View style={styles.mosaicTop}>
-          <Tile
-            style={{ width: colA }}
-            bg={colors.primary}
-            fg={PALETTE.ink}
-            icon={CalendarDays}
-            title="Events"
-            sub={`${thisWeek} this week`}
-            onPress={() => navigation.navigate('Events')}
-          />
-          <View style={[styles.tileCol, { width: colB }]}>
-            <Tile
-              style={styles.tileSmall}
-              bg={colors.inverse}
-              fg={colors.onInverse}
-              icon={UsersRound}
-              title="Societies"
-              compact
-              onPress={() => navigation.navigate('Societies')}
-            />
-            <Tile
-              style={styles.tileSmall}
-              bg={colors.sky}
-              fg={PALETTE.ink}
-              icon={Images}
-              title="Photos"
-              compact
-              onPress={() => navigation.navigate('Photos')}
-            />
-          </View>
-        </View>
-        <View style={styles.mosaicBottom}>
-          <Tile
-            style={{ width: colA }}
-            bg={colors.yellow}
-            fg={PALETTE.ink}
-            icon={Ticket}
-            title="Guest passes"
-            compact
-            onPress={() => stack.navigate('MyTickets')}
-          />
-          <Tile
-            style={{ width: colB }}
-            bg={colors.lavender}
-            fg={PALETTE.ink}
-            icon={Megaphone}
-            title="Notices"
-            compact
-            onPress={() => stack.navigate('Feed')}
-          />
-        </View>
-      </View>
-
-      {/* Campus life: lost & found, student card */}
-      <SectionHeader eyebrow="Around campus" title="Campus life" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.lifeRail}>
-        <LifeCard bg={colors.coral} fg={PALETTE.ink} icon={PackageSearch} title="Lost & Found" sub="Find or post" onPress={() => stack.navigate('LostFound')} />
-        <LifeCard bg={colors.sky} fg={PALETTE.ink} icon={IdCard} title="Student card" sub="Your digital ID" onPress={() => stack.navigate('StudentCard')} />
-      </ScrollView>
-
-      {/* Study and career */}
-      <SectionHeader eyebrow="Learn and grow" title="Study and career" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.lifeRail}>
-        <LifeCard bg={colors.lavender} fg={PALETTE.ink} icon={BookOpen} title="Notes" sub="Notes and past papers" onPress={() => stack.navigate('Notes')} />
-        <LifeCard bg={colors.yellow} fg={PALETTE.ink} icon={BookMarked} title="Book market" sub="Buy and sell" onPress={() => stack.navigate('Books')} />
-        <LifeCard bg={colors.primary} fg={PALETTE.ink} icon={Users} title="Study groups" sub="Study together" onPress={() => stack.navigate('Groups')} />
-        <LifeCard bg={PALETTE.ink} fg={PALETTE.paper} icon={Briefcase} title="Jobs" sub="Internships and jobs" onPress={() => stack.navigate('Jobs')} />
-        <LifeCard bg={colors.coral} fg={PALETTE.ink} icon={FileText} title="My CV" sub="Build and share" onPress={() => stack.navigate('Cv')} />
-      </ScrollView>
-
-      {/* Campus updates */}
+      {/* Campus updates: notices come before shortcuts, they are what students open the app for */}
       <SectionHeader
         eyebrow="Latest"
         title="Campus updates"
@@ -258,24 +188,86 @@ export function HomeScreen() {
           ))
         )}
       </View>
+
+      {/* Quick access: one green tile, one ink tile, the rest quiet */}
+      <SectionHeader eyebrow="Jump to" title="Quick access" />
+      <View style={styles.mosaic}>
+        <View style={styles.mosaicTop}>
+          <Tile
+            style={{ width: colA }}
+            bg={colors.primary}
+            fg={PALETTE.ink}
+            icon={CalendarDays}
+            title="Events"
+            sub={`${thisWeek} this week`}
+            onPress={() => navigation.navigate('Events')}
+          />
+          <View style={[styles.tileCol, { width: colB }]}>
+            <Tile style={styles.tileSmall} bg={colors.inverse} fg={colors.onInverse} icon={UsersRound} title="Societies" compact onPress={() => navigation.navigate('Societies')} />
+            <Tile style={styles.tileSmall} bg={colors.surfaceAlt} fg={colors.text} icon={Images} title="Photos" compact onPress={() => navigation.navigate('Photos')} />
+          </View>
+        </View>
+        <View style={styles.mosaicBottom}>
+          {isGate ? (
+            // Gate staff scan at the door, so their shortcut is the scanner, not their own passes.
+            <Tile style={{ width: colA }} bg={colors.surfaceAlt} fg={colors.text} icon={ScanLine} title="Gate scanner" compact onPress={() => stack.navigate('Scanner')} />
+          ) : (
+            <Tile style={{ width: colA }} bg={colors.surfaceAlt} fg={colors.text} icon={Ticket} title="Guest passes" compact onPress={() => stack.navigate('MyTickets')} />
+          )}
+          <Tile style={{ width: colB }} bg={colors.surfaceAlt} fg={colors.text} icon={Megaphone} title="Notices" compact onPress={() => stack.navigate('Feed')} />
+        </View>
+      </View>
+
+      {/* Everything else, in one rail instead of two */}
+      <SectionHeader eyebrow="More" title="On campus" />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.lifeRail}>
+        <LifeCard tint={colors.coral} icon={PackageSearch} title="Lost & Found" sub="Find or post" onPress={() => stack.navigate('LostFound')} />
+        <LifeCard tint={colors.sky} icon={IdCard} title="Student card" sub="Your digital ID" onPress={() => stack.navigate('StudentCard')} />
+        <LifeCard tint={colors.lavender} icon={BookOpen} title="Notes" sub="Notes and past papers" onPress={() => stack.navigate('Notes')} />
+        <LifeCard tint={colors.yellow} icon={BookMarked} title="Book market" sub="Buy and sell" onPress={() => stack.navigate('Books')} />
+        <LifeCard tint={colors.primary} icon={Users} title="Study groups" sub="Study together" onPress={() => stack.navigate('Groups')} />
+        <LifeCard tint={colors.sky} icon={Briefcase} title="Jobs" sub="Internships and jobs" onPress={() => stack.navigate('Jobs')} />
+        <LifeCard tint={colors.coral} icon={FileText} title="My CV" sub="Build and share" onPress={() => stack.navigate('Cv')} />
+      </ScrollView>
     </Screen>
   );
 }
 
-function LifeCard({ bg, fg, icon: Icon, title, sub, onPress }: { bg: string; fg: string; icon: IconType; title: string; sub: string; onPress: () => void }) {
+/** Quiet bordered card with one coloured icon: the colour marks the topic, not the whole card. */
+function LifeCard({ tint, icon: Icon, title, sub, onPress }: { tint: string; icon: IconType; title: string; sub: string; onPress: () => void }) {
+  const { colors } = useTheme();
   return (
-    <PressableScale onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${title}. ${sub}`} style={[styles.lifeCard, { backgroundColor: bg }]}>
-      <Icon size={24} color={fg} strokeWidth={2} />
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.97}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${sub}`}
+      style={[styles.lifeCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.lifeIcon, { backgroundColor: tint }]}>
+        <Icon size={20} color={PALETTE.ink} strokeWidth={2.1} />
+      </View>
       <View>
-        <Text variant="cardTitle" color={fg} numberOfLines={1}>
+        <Text variant="cardTitle" numberOfLines={1}>
           {title}
         </Text>
-        <Text variant="small" color={fg} numberOfLines={1} style={styles.tileSub}>
+        <Text variant="small" color="textSecondary" numberOfLines={1}>
           {sub}
         </Text>
       </View>
     </PressableScale>
   );
+}
+
+/** One honest line under the greeting: what is actually waiting for this student. */
+function summaryLine(eventsThisWeek: number, unread: number): string {
+  const parts: string[] = [];
+  if (eventsThisWeek > 0) {
+    parts.push(`${eventsThisWeek} ${eventsThisWeek === 1 ? 'event' : 'events'} this week`);
+  }
+  if (unread > 0) {
+    parts.push(`${unread} unread`);
+  }
+  return parts.length ? parts.join(' · ') : 'Nothing new right now.';
 }
 
 function membershipLine(department?: string): string {
@@ -324,14 +316,14 @@ function Tile({ bg, fg, icon: Icon, title, sub, compact, onPress, style }: TileP
 
 const styles = StyleSheet.create({
   lifeRail: { paddingHorizontal: 20, gap: 12 },
-  lifeCard: { width: 156, height: 124, borderRadius: 22, padding: 16, justifyContent: 'space-between' },
+  lifeCard: { width: 164, height: 128, borderRadius: radius.xl, borderWidth: 1, padding: 16, justifyContent: 'space-between' },
+  lifeIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 28 },
   headerText: { flex: 1, marginLeft: 12, marginRight: 8 },
   bellGap: { marginLeft: 8 },
 
-  greeting: { marginBottom: 10 },
-  heroSub: { marginTop: 12 },
-  featured: { marginTop: 24, marginBottom: 36 },
+  heroSub: { marginTop: 10 },
+  featured: { marginTop: 24, marginBottom: 32 },
 
   rail: { marginHorizontal: -20, marginBottom: 36 },
   railContent: { paddingHorizontal: 20 },
@@ -345,7 +337,7 @@ const styles = StyleSheet.create({
   tileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   tileSub: { opacity: 0.75, marginTop: 2 },
 
-  updates: { marginTop: 8 },
+  updates: { marginTop: 8, marginBottom: 32 },
   skeletons: { gap: 12, marginTop: 8 },
   noUpdates: { paddingVertical: 24 },
 });

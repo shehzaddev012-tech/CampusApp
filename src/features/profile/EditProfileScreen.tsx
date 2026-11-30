@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   photoWrap: { width: 112, height: 112, alignItems: 'center', justifyContent: 'center' },
   photoBusy: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 56, opacity: 0.85, alignItems: 'center', justifyContent: 'center' },
   photoActions: { flexDirection: 'row', gap: 10, marginTop: 16 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 20 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 8 },
   hint: { marginTop: 10 },
   save: { marginTop: 24 },
 });

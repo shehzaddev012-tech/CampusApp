@@ -1,9 +1,9 @@
-﻿import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Briefcase, CalendarPlus, Flag, Megaphone, ScanLine, ShieldCheck, UserCheck, Users, UsersRound } from 'lucide-react-native';
+import { Briefcase, CalendarDays, CalendarPlus, Flag, Megaphone, ScanLine, UserCheck, Users, UsersRound } from 'lucide-react-native';
 
 import { Card, ListRow, PressableScale, Skeleton, Text, TopBar } from '../../components/ui';
 import type { AppStackParamList } from '../../navigation/types';
@@ -58,24 +58,32 @@ export function AdminHomeScreen({ navigation }: Props) {
             Could not load the numbers. Pull down to try again.
           </Text>
         ) : !s ? (
-          <Skeleton height={180} radius={20} />
+          <Skeleton height={180} radius={8} />
         ) : (
           <>
-            <View style={styles.grid}>
-              <Stat n={s.members.active} label="Active members" />
-              <Stat n={s.members.suspended} label="Suspended" alert={s.members.suspended > 0} onPress={() => navigation.navigate('Members')} />
-              <Stat n={s.members.joinedLast30Days} label="Joined in 30 days" />
-              <Stat n={s.content.openReports} label="Open reports" alert={s.content.openReports > 0} onPress={() => navigation.navigate('Reports')} />
-              <Stat n={s.events.upcoming} label="Upcoming events" />
-              <Stat n={turnout === null ? '-' : `${turnout}%`} label="Turnout, 30 days" />
-              <Stat n={s.content.postsLast30Days} label="Notices, 30 days" />
-              <Stat n={s.content.messagesLast7Days} label="Messages this week" />
-            </View>
+            {/* The three numbers an admin checks first, then the quieter ones */}
+            <Card tone="inverse" padding={20}>
+              <Text variant="overline" color={colors.onInverseMuted}>
+                CAMPUS TODAY
+              </Text>
+              <View style={styles.heroRow}>
+                <Big n={s.members.active} label="Members" />
+                <Big n={s.events.upcoming} label="Upcoming events" />
+                <Big n={s.content.openReports} label="Open reports" hot={s.content.openReports > 0} onPress={() => navigation.navigate('Reports')} />
+              </View>
+            </Card>
+            <Card padding={16} style={styles.quiet}>
+              <Line label="Joined in 30 days" n={s.members.joinedLast30Days} />
+              <Line label="Suspended" n={s.members.suspended} onPress={() => navigation.navigate('Members')} />
+              <Line label="Event turnout, 30 days" n={turnout === null ? '-' : `${turnout}%`} />
+              <Line label="Notices, 30 days" n={s.content.postsLast30Days} />
+              <Line label="Messages this week" n={s.content.messagesLast7Days} />
+            </Card>
           </>
         )}
 
         {/* Tools */}
-        <Text variant="cardTitle" style={styles.section}>
+        <Text variant="title3" style={styles.section}>
           Tools
         </Text>
         <Card padding={4}>
@@ -91,7 +99,7 @@ export function AdminHomeScreen({ navigation }: Props) {
 
         {s ? (
           <>
-            <Text variant="cardTitle" style={styles.section}>
+            <Text variant="title3" style={styles.section}>
               Recent events
             </Text>
             {s.recentEvents.length === 0 ? (
@@ -103,7 +111,7 @@ export function AdminHomeScreen({ navigation }: Props) {
                 {s.recentEvents.map((e, i) => (
                   <ListRow
                     key={e.id}
-                    icon={ShieldCheck}
+                    icon={CalendarDays}
                     title={e.title}
                     subtitle={`${dateLabel(e.startsAt)} · ${e.going}${e.capacity ? ` of ${e.capacity}` : ''} tickets · ${e.checkedIn} came`}
                     onPress={() => navigation.navigate('EventDetail', { eventId: e.id })}
@@ -113,7 +121,7 @@ export function AdminHomeScreen({ navigation }: Props) {
               </Card>
             )}
 
-            <Text variant="cardTitle" style={styles.section}>
+            <Text variant="title3" style={styles.section}>
               Members by school
             </Text>
             <Card padding={16}>
@@ -138,7 +146,7 @@ export function AdminHomeScreen({ navigation }: Props) {
               )}
             </Card>
 
-            <Text variant="cardTitle" style={styles.section}>
+            <Text variant="title3" style={styles.section}>
               Campus activity
             </Text>
             <Card padding={16}>
@@ -152,7 +160,7 @@ export function AdminHomeScreen({ navigation }: Props) {
 
             {s.topSocieties.length > 0 ? (
               <>
-                <Text variant="cardTitle" style={styles.section}>
+                <Text variant="title3" style={styles.section}>
                   Biggest societies
                 </Text>
                 <Card padding={16}>
@@ -169,20 +177,20 @@ export function AdminHomeScreen({ navigation }: Props) {
   );
 }
 
-function Stat({ n, label, alert, onPress }: { n: number | string; label: string; alert?: boolean; onPress?: () => void }) {
+function Big({ n, label, hot, onPress }: { n: number | string; label: string; hot?: boolean; onPress?: () => void }) {
   const { colors } = useTheme();
   const body = (
-    <Card padding={14} tone={alert ? 'sage' : undefined}>
-      <Text variant="title1" style={alert ? { color: colors.danger } : undefined}>
+    <View>
+      <Text variant="title1" color={hot ? colors.primary : colors.onInverse}>
         {n}
       </Text>
-      <Text variant="caption" color="textSecondary">
+      <Text variant="caption" color={colors.onInverseMuted}>
         {label}
       </Text>
-    </Card>
+    </View>
   );
   return (
-    <View style={styles.cell}>
+    <View style={styles.bigCell}>
       {onPress ? (
         <PressableScale onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${n} ${label}`}>
           {body}
@@ -194,8 +202,8 @@ function Stat({ n, label, alert, onPress }: { n: number | string; label: string;
   );
 }
 
-function Line({ label, n }: { label: string; n: number }) {
-  return (
+function Line({ label, n, onPress }: { label: string; n: number | string; onPress?: () => void }) {
+  const row = (
     <View style={styles.line}>
       <Text variant="body" style={styles.lineLabel}>
         {label}
@@ -203,13 +211,20 @@ function Line({ label, n }: { label: string; n: number }) {
       <Text variant="bodyStrong">{n}</Text>
     </View>
   );
+  return onPress ? (
+    <PressableScale onPress={onPress} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={`${label}: ${n}`}>
+      {row}
+    </PressableScale>
+  ) : (
+    row
+  );
 }
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: GUTTER, paddingTop: 16 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
-  cell: { width: '50%', padding: 5 },
+  heroRow: { flexDirection: 'row', marginTop: 14 },
+  bigCell: { flex: 1 },
+  quiet: { marginTop: 12 },
   section: { marginTop: 28, marginBottom: 10 },
   barRow: { marginBottom: 14 },
   barHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },

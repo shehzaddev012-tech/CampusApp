@@ -56,7 +56,7 @@ function messageOf(e: unknown): string {
   return 'Something went wrong. Please try again.';
 }
 
-export const useSession = create<SessionState>()((set, get) => {
+export const useSession = create<SessionState>()(set => {
   const stopMe = () => {
     unsubMe?.();
     unsubMe = undefined;

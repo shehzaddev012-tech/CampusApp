@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ReportsScreen } from '../features/admin/ReportsScreen';
@@ -17,8 +17,12 @@ import { NotesScreen } from '../features/study/NotesScreen';
 import { MembersScreen } from '../features/admin/MembersScreen';
 import { ChatScreen } from '../features/chat/ChatScreen';
 import { ChatsScreen } from '../features/chat/ChatsScreen';
+import { ForwardPickerScreen } from '../features/chat/ForwardPickerScreen';
 import { GroupChatInfoScreen } from '../features/chat/GroupChatInfoScreen';
+import { StarredScreen } from '../features/chat/StarredScreen';
 import { NewGroupScreen } from '../features/chat/NewGroupScreen';
+import { JoinGroupScreen } from '../features/chat/JoinGroupScreen';
+import { ChatMediaScreen } from '../features/chat/ChatMediaScreen';
 import { AddStoryScreen } from '../features/stories/AddStoryScreen';
 import { EditProfileScreen } from '../features/profile/EditProfileScreen';
 import { PrivacyScreen } from '../features/profile/PrivacyScreen';
@@ -102,8 +106,12 @@ export function AppNavigator() {
       <Stack.Screen name="Reports" component={ReportsScreen} />
       <Stack.Screen name="Chats" component={ChatsScreen} />
       <Stack.Screen name="NewChat" component={NewChatScreen} options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="Starred" component={StarredScreen} />
+      <Stack.Screen name="ForwardPicker" component={ForwardPickerScreen} options={{ animation: 'slide_from_bottom' }} />
       <Stack.Screen name="Chat" component={ChatScreen} />
       <Stack.Screen name="NewGroup" component={NewGroupScreen} options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="JoinGroup" component={JoinGroupScreen} options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="ChatMedia" component={ChatMediaScreen} />
       <Stack.Screen name="GroupChatInfo" component={GroupChatInfoScreen} />
       <Stack.Screen name="StoryViewer" component={StoryViewerScreen} options={{ animation: 'fade', gestureDirection: 'vertical' }} />
       <Stack.Screen name="AddStory" component={AddStoryScreen} options={{ animation: 'slide_from_bottom' }} />

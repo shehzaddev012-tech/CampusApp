@@ -1,5 +1,3 @@
-﻿import type { University } from '../types/domain';
-
 export type AuthStackParamList = {
   Onboarding: undefined;
   SignIn: undefined;
@@ -78,19 +76,27 @@ export type AppStackParamList = {
   Cv: undefined;
   /** Admin: reports from students. */
   Reports: undefined;
-  Chats: undefined;
+  /** `archived`: the chats I archived (opened from the "Archived" row). */
+  Chats: { archived?: boolean } | undefined;
   NewChat: undefined;
+  /** My starred messages, from every chat. */
+  Starred: undefined;
+  /** Choose up to five chats or people to forward messages of one chat to. */
+  ForwardPicker: { fromChatId: string; messageIds: string[] };
   /** Full-screen stories: everyone who posted, and which person to start at. */
   StoryViewer: { people: import('../types/domain').StoryPerson[]; start: number };
   AddStory: undefined;
   /** My name and profile picture. */
   EditProfile: undefined;
   Privacy: undefined;
-  Chat: { chatId: string; title: string; kind: 'dm' | 'society' | 'group' | 'custom'; otherUserId?: string; photoUrl?: string | null; targetId?: string | null };
+  /** `focusMessageId`: open the chat at that message (from a search result or a starred message). */
+  Chat: { chatId: string; title: string; kind: 'dm' | 'society' | 'group' | 'custom'; otherUserId?: string; photoUrl?: string | null; targetId?: string | null; focusMessageId?: string };
   /** Someone's profile: photo, school, role and societies. */
   PersonProfile: { userId: string };
   /** Make a group chat: a name and the people to put in it. */
   NewGroup: undefined;
+  JoinGroup: undefined;
+  ChatMedia: { chatId: string; title: string; kind: 'dm' | 'society' | 'group' | 'custom'; otherUserId?: string; photoUrl?: string | null; targetId?: string | null };
   /** Members, admins and settings of a group students made. */
   GroupChatInfo: { chatId: string };
 };

@@ -16,7 +16,7 @@ import type { PickedPhoto } from '../../types/domain';
 type Props = NativeStackScreenProps<AppStackParamList, 'AddStory'>;
 
 /** Backgrounds for a story that is only words. */
-const BACKGROUNDS = [PALETTE.ink, '#2F6B4F', '#2B5FA8', '#7A3E9D', '#C2410C', '#B4235B'];
+const BACKGROUNDS = [PALETTE.ink, '#1D3557', '#2F6FB2', '#6B4FC4', '#C2410C', '#9D2A4B'];
 const WORDS_MAX = 280;
 
 export function AddStoryScreen({ navigation }: Props) {

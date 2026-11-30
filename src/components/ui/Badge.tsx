@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PALETTE, useTheme } from '../../theme';
@@ -42,7 +42,7 @@ export function Badge({ label, tone = 'primary', icon: Icon }: Props) {
   const [bg, fg] = map[tone];
 
   return (
-    <View style={[styles.base, { backgroundColor: bg, borderRadius: radius.pill }]}>
+    <View style={[styles.base, { backgroundColor: bg, borderRadius: radius.sm }]}>
       {Icon ? <Icon size={12} color={fg} strokeWidth={2.6} /> : null}
       <Text variant="caption" color={fg} style={[styles.label, Icon ? styles.withIcon : null]}>
         {label}
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
   },
   label: { fontSize: 11.5, lineHeight: 15 },

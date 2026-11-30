@@ -1,10 +1,10 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Lock } from 'lucide-react-native';
 
-import { Button, Card, Chip, EmptyState, Input, PressableScale, Text, TopBar } from '../../components/ui';
+import { Button, Chip, EmptyState, Input, PressableScale, Text, TopBar } from '../../components/ui';
 import type { AppStackParamList } from '../../navigation/types';
 import { backend } from '../../services';
 import { useEvents } from '../../store/eventStore';
@@ -144,7 +144,7 @@ export function EventComposerScreen({ navigation, route }: Props) {
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
         {isEdit ? null : (
           <Text variant="caption" color="textSecondary">
-            Publishing as {organizer}
+            {society || membership.role !== 'society_head' ? `Publishing as ${organizer}` : 'Choose which society to publish as'}
           </Text>
         )}
         {!isEdit && mine.length > (isAdmin ? 0 : 1) ? (
@@ -191,10 +191,10 @@ export function EventComposerScreen({ navigation, route }: Props) {
                   styles.dayPill,
                   { backgroundColor: active ? PALETTE.ink : colors.surface, borderColor: active ? PALETTE.ink : colors.border },
                 ]}>
-                <Text variant="title3" color={active ? PALETTE.green : 'text'}>
+                <Text variant="title3" color={active ? PALETTE.orange : 'text'}>
                   {dayNumber(ms)}
                 </Text>
-                <Text variant="caption" color={active ? PALETTE.green : 'textSecondary'}>
+                <Text variant="caption" color={active ? PALETTE.orange : 'textSecondary'}>
                   {ms === startOfDay(0) ? 'Today' : weekdayShort(ms)}
                 </Text>
               </PressableScale>

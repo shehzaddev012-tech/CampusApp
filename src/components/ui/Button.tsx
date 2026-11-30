@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { useTheme } from '../../theme';
+import { sizes, useTheme } from '../../theme';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 import type { IconType } from './types';
@@ -11,15 +11,16 @@ import type { IconType } from './types';
  * secondary Deep Ink, strong alternative
  * soft      quiet sage fill
  * ghost     outline only
+ * tertiary  text only, for low-emphasis actions such as "Skip" or "Not now"
  * danger    destructive
  */
-type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'tertiary' | 'danger';
 
 interface Props {
   title: string;
   onPress?: () => void;
   variant?: Variant;
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   icon?: IconType;
   loading?: boolean;
   disabled?: boolean;
@@ -49,8 +50,18 @@ export function Button({
     },
     soft: { bg: colors.surfaceAlt, fg: colors.text, border: 'transparent' },
     ghost: { bg: 'transparent', fg: colors.text, border: colors.border },
+    tertiary: { bg: 'transparent', fg: colors.textSecondary, border: 'transparent' },
     danger: { bg: colors.dangerSoft, fg: colors.danger, border: 'transparent' },
   }[variant];
+
+  // A disabled primary or secondary button turns neutral. A faded orange or navy fill still looks
+  // pressable and its label drops below readable contrast.
+  const off = !!disabled && !loading && (variant === 'primary' || variant === 'secondary');
+  if (off) {
+    palette.bg = colors.surfaceAlt;
+    palette.fg = colors.textTertiary;
+    palette.border = 'transparent';
+  }
 
   const isDisabled = disabled || loading;
 
@@ -67,9 +78,9 @@ export function Button({
           borderColor: palette.border,
           borderWidth: palette.border === 'transparent' ? 0 : 1,
           borderRadius: radius.lg - 2,
-          height: size === 'lg' ? 52 : 44,
+          height: sizes.button[size],
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
-          opacity: disabled ? 0.55 : 1,
+          opacity: disabled && !off ? 0.55 : 1,
         },
         style,
       ]}>
